@@ -7,6 +7,7 @@ import logging.handlers
 import math
 import os
 import sqlite3
+import sys
 import threading
 import time
 import tkinter as tk
@@ -23,6 +24,7 @@ except Exception:
     pystray = None
 
 APP_NAME = "Blip"
+APP_VERSION = "1.0.0"
 RANGES = [("Today", 1), ("7 days", 7), ("30 days", 30), ("365 days", 365)]
 DEFAULT_CONFIG = {
     "unit": "bytes", "skip": ["loopback", "isatap", "teredo", "pseudo"],
@@ -31,11 +33,56 @@ DEFAULT_CONFIG = {
 }
 
 
+def app_dir():
+    """Folder the running program lives in: the .exe's folder when frozen by
+    PyInstaller (onefile extracts to a temp dir, so sys.executable is used
+    deliberately, not __file__), otherwise the folder blip.py sits in."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+def is_writable(path):
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".blip-write-test"
+        probe.write_bytes(b"")
+        probe.unlink()
+        return True
+    except Exception:
+        return False
+
+
+def resolve_data_dir():
+    """Where usage.db, config.json and blip.log live, and why (FR-401, FR-409).
+
+    Default: the same folder Blip.exe (or blip.py) sits in -- no subfolder --
+    so it stays a single self-contained folder instead of scattering files
+    into the user profile. Falls back to %LOCALAPPDATA%\\Blip when that
+    folder cannot be written to (e.g. installed under Program Files) rather
+    than refusing to start.
+    """
+    override = os.environ.get("BLIP_DATA_DIR")
+    if override:
+        return Path(override), None
+    beside = app_dir()
+    if is_writable(beside):
+        return beside, None
+    note = f"{beside} is not writable; using the user profile instead"
+    return Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / APP_NAME, note
+
+
 def data_dir():
-    base = os.environ.get("BLIP_DATA_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", str(Path.home())), APP_NAME)
-    path = Path(base)
+    path = resolve_data_dir()[0]
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def asset_path(name):
+    """A file under assets/, whether running from source or from the frozen
+    onefile .exe (PyInstaller extracts --add-data into sys._MEIPASS)."""
+    base = Path(getattr(sys, "_MEIPASS", "")) if getattr(sys, "frozen", False) else app_dir()
+    return base / "assets" / name
 
 
 # ---------------------------------------------------------------- formatting
@@ -374,26 +421,134 @@ class Meter:
 # --------------------------------------------------------------- ProcMonitor
 
 class ProcMonitor:
-    # Optional per-process breakdown (FR-501..507). Off by default; needs
-    # administrator rights and the pywintrace ETW package, neither available
-    # in most environments, so this always degrades to "disabled" safely
-    # (FR-504) instead of guessing at an untested ETW parsing path.
+    # Per-process breakdown (FR-501..507). Off by default: it needs an ETW
+    # session, which needs administrator rights, and the Kernel-Network
+    # provider emits one event per packet -- so the power budget in NFR-01
+    # does not hold while this is on. The ETW machinery lives in etw.py and is
+    # imported only when the feature is enabled (FR-507).
 
-    def __init__(self, store):
-        self.store, self.enabled = store, False
+    FLUSH_SECONDS = 60
+    NAME_CACHE_MAX = 512
+
+    def __init__(self, store, session=None, now=time.monotonic, wall=time.time):
+        self.store, self.now, self.wall = store, now, wall
+        self.session = session
+        self.enabled = False
+        self.reason = "not started"
+        self._names = {}
+        self._pending = {}
+        self._last_flush = now()
 
     def start(self):
         try:
-            if not ctypes.windll.shell32.IsUserAnAdmin():
-                raise PermissionError("needs administrator privileges")
-            import pywintrace  # noqa: F401
+            if self.session is None:
+                import etw
+                if not etw.is_admin():
+                    raise PermissionError("needs administrator rights")
+                self.session = etw.Session()
+            self.session.start()
         except Exception as e:
+            self.reason = str(e)
             logging.warning(f"process_monitor disabled: {e}")
             return False
         self.enabled = True
+        self.reason = "on"
         return True
 
-    def stop(self): pass
+    def name_for(self, pid):
+        name = self._names.get(pid)
+        if name is None:
+            try:
+                name = psutil.Process(pid).name()
+            except Exception:
+                name = f"pid {pid}"
+            if len(self._names) >= self.NAME_CACHE_MAX:
+                self._names.clear()
+            self._names[pid] = name
+        return name
+
+    def poll(self, *_):
+        # Runs on the sampler thread. Drains ETW totals into memory; the
+        # SQLite write happens once a minute, like Meter's own flush.
+        if not self.enabled:
+            return
+        for pid, (rx, tx) in self.session.drain().items():
+            slot = self._pending.setdefault(self.name_for(pid), [0, 0])
+            slot[0] += rx
+            slot[1] += tx
+        if self.now() - self._last_flush >= self.FLUSH_SECONDS:
+            self.flush()
+
+    def flush(self):
+        day = time.strftime("%Y-%m-%d", time.localtime(self.wall()))
+        for name, (rx, tx) in self._pending.items():
+            if rx or tx:
+                self.store.add_proc(day, name, rx, tx)
+        self._pending.clear()
+        self._last_flush = self.now()
+
+    def stop(self):
+        if not self.enabled:
+            return
+        self.enabled = False
+        try:
+            self.session.stop()
+        finally:
+            self.flush()
+
+
+# ----------------------------------------------------------------- autostart
+
+AUTOSTART_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def autostart_command():
+    """The exact command Windows should launch at login (FR-210, FR-211).
+
+    Frozen: Blip.exe is a standalone entry point, nothing else to pass.
+    From source: prefer pythonw.exe beside the interpreter so no console
+    window flashes at login, matching how the app is meant to be run.
+    """
+    if getattr(sys, "frozen", False):
+        return f'"{sys.executable}"'
+    exe = Path(sys.executable)
+    pyw = exe.with_name("pythonw.exe")
+    interpreter = pyw if pyw.exists() else exe
+    return f'"{interpreter}" "{Path(__file__).resolve()}"'
+
+
+def is_autostart_enabled():
+    """Reads the registry directly rather than trusting a remembered flag, so
+    the tray checkbox can never drift from what Windows will actually do."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, AUTOSTART_KEY) as key:
+            value, _ = winreg.QueryValueEx(key, APP_NAME)
+        return value == autostart_command()
+    except Exception:
+        return False
+
+
+def set_autostart(enabled):
+    # HKEY_CURRENT_USER, not HKLM: no administrator rights needed (NFR-09).
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, AUTOSTART_KEY, 0, winreg.KEY_SET_VALUE) as key:
+            if enabled:
+                winreg.SetValueEx(key, APP_NAME, 0, winreg.REG_SZ, autostart_command())
+            else:
+                try:
+                    winreg.DeleteValue(key, APP_NAME)
+                except FileNotFoundError:
+                    pass
+        return True
+    except Exception as e:
+        logging.warning(f"could not change auto-start setting: {e}")
+        return False
+
+
+def toggle_autostart():
+    set_autostart(not is_autostart_enabled())
 
 
 # -------------------------------------------------------------------- Tray
@@ -404,11 +559,13 @@ class Tray:
         self.icon = pystray.Icon(
             APP_NAME,
             make_tray_image("0", "0"),
-            APP_NAME,
+            f"{APP_NAME} v{APP_VERSION}",
             menu=pystray.Menu(
                 pystray.MenuItem("Open dashboard", lambda: on_open(), default=True),
                 pystray.MenuItem("Reset session", lambda: on_reset()),
                 pystray.MenuItem("Open data folder", lambda: on_open_folder()),
+                pystray.MenuItem("Start with Windows", lambda: toggle_autostart(),
+                                  checked=lambda item: is_autostart_enabled()),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("Quit", lambda: on_quit()),
             ),
@@ -429,9 +586,54 @@ class Tray:
 # ---------------------------------------------------------------- Dashboard
 
 LIGHT = dict(bg="#F3F3F3", card="#FFFFFF", text="#1B1B1B", text2="#5D5D5D",
-             down="#107C41", up="#1B5FBF")
+             down="#107C41", up="#1B5FBF", accent="#1B5FBF")
 DARK = dict(bg="#202020", card="#2B2B2B", text="#FFFFFF", text2="#C5C5C5",
-            down="#4ADE80", up="#60A5FA")
+            down="#4ADE80", up="#60A5FA", accent="#60A5FA")
+
+ICON_SIZES = (16, 24, 32, 48, 64, 128, 256)
+DWMWA_USE_IMMERSIVE_DARK_MODE = (20, 19)  # Win10 2004+, older builds
+DWMWA_WINDOW_CORNER_PREFERENCE = 33       # Win11 22000+; ignored elsewhere
+DWMWCP_ROUND = 2
+
+
+def set_window_icon(root):
+    """Windows falls back to Tk's own feather icon unless a real one is set
+    (FR-318). .ico first for a crisp Windows title bar/taskbar icon; the PNGs
+    are the cross-platform fallback iconphoto always understands."""
+    ico = asset_path("Blip.ico")
+    try:
+        if ico.exists():
+            root.iconbitmap(default=str(ico))
+    except Exception:
+        pass
+    try:
+        imgs = [tk.PhotoImage(file=str(p)) for p in
+                (asset_path(f"blip-{n}.png") for n in ICON_SIZES) if p.exists()]
+        if imgs:
+            root.iconphoto(True, *imgs)
+            root._icon_images = imgs  # keep alive: Tk drops unreferenced PhotoImages
+    except Exception:
+        pass
+
+
+def apply_windows_chrome(root, dark):
+    """Native dark title bar + Windows 11 rounded corners via DWM (FR-319).
+    A silent no-op on anything older, or off Windows entirely -- there is no
+    good way to detect support other than trying and ignoring failure."""
+    if os.name != "nt":
+        return
+    try:
+        root.update_idletasks()  # realize the window so it has a real HWND
+        hwnd = ctypes.windll.user32.GetParent(root.winfo_id())
+        dwmapi = ctypes.windll.dwmapi
+        flag = ctypes.c_int(1 if dark else 0)
+        for attr in DWMWA_USE_IMMERSIVE_DARK_MODE:
+            if dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(flag), ctypes.sizeof(flag)) == 0:
+                break
+        pref = ctypes.c_int(DWMWCP_ROUND)
+        dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ctypes.byref(pref), ctypes.sizeof(pref))
+    except Exception as e:
+        logging.debug(f"Windows chrome styling unavailable: {e}")
 
 
 class Dashboard:
@@ -460,11 +662,13 @@ class Dashboard:
     def _build(self):
         p = self.pal
         r = self.root
-        r.title(APP_NAME)
+        r.title(f"{APP_NAME} v{APP_VERSION}")
         r.geometry("620x720")
         r.protocol("WM_DELETE_WINDOW", self.hide)
         r.option_add("*Font", "{Segoe UI} 10")
         r.configure(bg=p["bg"])
+        set_window_icon(r)
+        apply_windows_chrome(r, self._dark)
         self.frame = tk.Frame(r, bg=p["bg"])
         self.frame.pack(fill="both", expand=True, padx=14, pady=14)
 
@@ -497,7 +701,8 @@ class Dashboard:
         selector.pack(side="right")
         self.range_buttons = {}
         for label, days in RANGES:
-            btn = tk.Button(selector, text=label, relief="flat", command=lambda d=days: self.set_range(d))
+            btn = tk.Button(selector, text=label, relief="flat", bd=0, padx=10, pady=3,
+                            activeforeground="#FFFFFF", command=lambda d=days: self.set_range(d))
             btn.pack(side="left", padx=2)
             self.range_buttons[days] = btn
         self.hist_canvas = self._canvas(150, self._draw_history)
@@ -557,8 +762,14 @@ class Dashboard:
         self._update_procs()
 
     def _highlight_range(self):
+        # Windows 11 segmented-control look: a solid accent block for the
+        # selected range instead of Tk's own sunken/raised relief (FR-317).
+        p = self.pal
         for days, btn in self.range_buttons.items():
-            btn.configure(relief="sunken" if days == self.range_days else "flat")
+            sel = days == self.range_days
+            btn.configure(bg=p["accent"] if sel else p["card"],
+                          fg="#FFFFFF" if sel else p["text"],
+                          activebackground=p["accent"])
 
     def _update_card(self, card, title, rate, peak, session, color):
         unit = self.cfg["unit"]
@@ -582,9 +793,13 @@ class Dashboard:
             widget.configure(text=f"{label}\n{fmt_size(rx + tx)}")
 
     def _update_procs(self):
+        pm = getattr(self, "proc_monitor", None)
         if not self.cfg["process_monitor"]:
             self.proc_label.configure(text="per-process totals are off - enable process_monitor in "
                                             "config.json (needs administrator rights, costs CPU)")
+            return
+        if pm is not None and not pm.enabled:
+            self.proc_label.configure(text=f"per-process totals unavailable: {pm.reason}")
             return
         rows = self.store.top_processes(days_back(self.range_days)[0])
         if not rows:
@@ -686,7 +901,9 @@ def run_app(cfg, store, meter):
     proc_monitor = None
     if cfg["process_monitor"]:
         proc_monitor = ProcMonitor(store)
-        proc_monitor.start()
+        if proc_monitor.start():
+            meter.add_listener(proc_monitor.poll)
+        dash.proc_monitor = proc_monitor
 
     tray_holder = {}
 
@@ -720,13 +937,19 @@ def parse_args(argv):
     parser = argparse.ArgumentParser(prog="blip", description="Blip - Network Meter")
     parser.add_argument("--report", action="store_true", help="print usage summary and exit")
     parser.add_argument("--headless", type=int, metavar="SEC", help="print live rate for SEC seconds and exit")
+    parser.add_argument("--version", action="version", version=f"{APP_NAME} {APP_VERSION}")
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = parse_args(argv)
-    d = data_dir()
+    d, note = resolve_data_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    os.environ["BLIP_DATA_DIR"] = str(d)   # pin it: later data_dir() calls (tray's
+                                            # "open data folder") must agree with this run
     setup_logging(d / "blip.log")
+    if note:
+        logging.warning(note)
     cfg = Config(d / "config.json")
     store = Store(d / "usage.db")
 

@@ -14,3 +14,6 @@ dist/
 ~$*.docx
 Thumbs.db
 desktop.ini
+
+# Scratch
+_to_delete/

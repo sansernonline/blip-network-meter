@@ -1,0 +1,199 @@
+{
+ "type": "flow",
+ "accent": "#2563EB",
+ "version": "1.0",
+ "title": "Blip — ภาพรวมสถาปัตยกรรม",
+ "subtitle": "ทางเดินของข้อมูลจากตัวนับของ Windows ไปจนถึงหน้าจอ — ทุกส่วนอยู่ในกระบวนการเดียว มี background thread เดียวคือ Meter",
+ "tag": "รูปที่ 1 · เอกสาร Blip SRS",
+ "nodes": [
+  {
+   "id": "cfg",
+   "x": 280,
+   "y": 0,
+   "w": 220,
+   "icon": "gear",
+   "tone": "neutral",
+   "title": "Config",
+   "desc": "config.json"
+  },
+  {
+   "id": "win",
+   "x": 0,
+   "y": 190,
+   "w": 220,
+   "icon": "gauge",
+   "tone": "neutral",
+   "title": "ตัวนับของ Windows",
+   "desc": "อ่านผ่าน psutil"
+  },
+  {
+   "id": "m",
+   "x": 280,
+   "y": 190,
+   "w": 220,
+   "icon": "loop",
+   "tone": "accent",
+   "focus": true,
+   "title": "Meter",
+   "desc": "background thread เดียว"
+  },
+  {
+   "id": "s",
+   "x": 580,
+   "y": 190,
+   "w": 220,
+   "icon": "db",
+   "tone": "data",
+   "title": "Store",
+   "desc": "SQLite · usage.db"
+  },
+  {
+   "id": "etw",
+   "x": 0,
+   "y": 380,
+   "w": 220,
+   "icon": "warn",
+   "tone": "warn",
+   "title": "etw.py",
+   "desc": "ทางเลือก · ต้องใช้สิทธิ์ admin"
+  },
+  {
+   "id": "t",
+   "x": 280,
+   "y": 380,
+   "w": 220,
+   "icon": "screen",
+   "tone": "view",
+   "title": "Tray icon",
+   "desc": "วาดตัวเลขลงบิตแมป"
+  },
+  {
+   "id": "d",
+   "x": 580,
+   "y": 380,
+   "w": 220,
+   "icon": "chart",
+   "tone": "view",
+   "title": "Dashboard",
+   "desc": "หน้าต่าง Tk · วาดกราฟเอง"
+  }
+ ],
+ "groups": [
+  {
+   "id": "proc",
+   "nodes": [
+    "cfg",
+    "m",
+    "s",
+    "t",
+    "d"
+   ],
+   "label": "blip.py · กระบวนการเดียว",
+   "pad": 20
+  }
+ ],
+ "edges": [
+  {
+   "from": "win",
+   "to": "m"
+  },
+  {
+   "from": "m",
+   "to": "s",
+   "label": "บันทึก"
+  },
+  {
+   "from": "m",
+   "to": "t",
+   "label": "callback"
+  },
+  {
+   "from": "s",
+   "to": "d",
+   "label": "คิวรียอดสรุป"
+  },
+  {
+   "from": "cfg",
+   "to": "m",
+   "dash": true
+  },
+  {
+   "from": "cfg",
+   "to": "d",
+   "fs": "r",
+   "ts": "r",
+   "via": [
+    {
+     "x": "d.r+44"
+    }
+   ],
+   "dash": true
+  },
+  {
+   "from": "etw",
+   "to": "m",
+   "fs": "t",
+   "fp": 0.85,
+   "ts": "b",
+   "tp": 0.2,
+   "via": [
+    {
+     "y": 285
+    },
+    {
+     "x": "m.l+44"
+    }
+   ],
+   "dash": true,
+   "label": "เมื่อตั้ง process_monitor",
+   "lseg": 1
+  }
+ ],
+ "legend": [
+  {
+   "kind": "focus",
+   "text": "thread เดียวของระบบ"
+  },
+  {
+   "kind": "group",
+   "text": "กระบวนการเดียว"
+  },
+  {
+   "kind": "line",
+   "text": "ทางเดินของข้อมูล"
+  },
+  {
+   "kind": "dash",
+   "text": "การอ่านค่าตั้งค่า / ส่วนที่เปิดเฉพาะเมื่อตั้งค่า"
+  },
+  {
+   "kind": "tone:view",
+   "text": "หน้าจอ"
+  },
+  {
+   "kind": "tone:data",
+   "text": "ที่เก็บข้อมูล"
+  },
+  {
+   "kind": "tone:warn",
+   "text": "ทางเลือกที่ต้องใช้สิทธิ์สูง"
+  }
+ ],
+ "foot": [
+  "Tray ไม่มี thread ของตัวเอง รับค่าจาก Meter ผ่าน callback · Dashboard มีชีวิตเฉพาะตอนที่ผู้ใช้เปิดดู · etw.py เปิดเมื่อตั้ง process_monitor เท่านั้น และเพิ่มเธรดหนึ่งเธรด (NFR-13) · หน้าที่ของแต่ละส่วนดูตารางข้อ 2.2"
+ ],
+ "abbr": [
+  [
+   "ETW",
+   "Event Tracing for Windows"
+  ],
+  [
+   "Tk",
+   "Tkinter — ชุดสร้างหน้าต่างของ Python"
+  ],
+  [
+   "NFR",
+   "Non-Functional Requirement"
+  ]
+ ]
+}

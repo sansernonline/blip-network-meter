@@ -13,6 +13,10 @@ def dash(tmp_path, store, tk_root):
     d.frame.destroy()
 
 
+def test_window_title_shows_app_version(dash):
+    assert dash.root.title() == f"{blip.APP_NAME} v{blip.APP_VERSION}"
+
+
 def test_range_buttons_switch_the_selected_range(dash):
     # TC-023, TC-306
     assert dash.range_days == 1
@@ -25,11 +29,13 @@ def test_range_buttons_switch_the_selected_range(dash):
 
 
 def test_selected_range_button_looks_different_from_the_others(dash):
-    # TC-023 / FR-306
+    # TC-023 / FR-306, FR-317: a solid accent block marks the selection
+    # (Windows 11 segmented-control style) instead of Tk's sunken relief
     dash.range_buttons[7].invoke()
     dash.root.update()
-    assert dash.range_buttons[7].cget("relief") == "sunken"
-    assert dash.range_buttons[1].cget("relief") == "flat"
+    accent = dash.pal["accent"]
+    assert dash.range_buttons[7].cget("bg") == accent
+    assert dash.range_buttons[1].cget("bg") != accent
 
 
 def test_hide_stops_the_live_and_refresh_timers(dash):

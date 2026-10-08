@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>Blip — ภาพรวมสถาปัตยกรรม</title>
+<style>
+:root{
+  --ink:#1A2033; --body:#333B4A; --muted:#6C7689; --faint:#98A1B3;
+  --line:#E7EAF0; --line-soft:#EFF1F5; --line-strong:#C6CCD8; --wire:#A3ABB9;
+  --surface:#F8F9FC; --paper:#FFFFFF;
+  --warn:#C2831A; --warn-soft:#FDF6E7; --warn-line:#E8D6A6;
+  --bad:#B4443F; --bad-soft:#FBEFEE; --bad-line:#EFD3D1;
+  --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"DejaVu Sans Mono",monospace;
+  --accent:#2563EB;--accent-deep:#1B47A9;--accent-soft:#EEF3FD;--accent-tint:#DCE6FC;--accent-line:#ACC4F7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--paper);color:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5}
+.sheet{width:1100px;padding:40px 44px 32px;background:var(--paper)}
+
+/* header — 5 parts */
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.head h1{font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.35}
+.head .sub{font-size:15px;color:var(--muted);margin-top:5px;max-width:650px;line-height:1.55}
+.meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+.meta .tag{color:var(--accent);font-weight:700}
+
+.stage{position:relative;margin-top:30px;width:1012px}
+.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.wires .w{fill:none;stroke:var(--wire);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.wires .w.dash{stroke-dasharray:6 5}
+.wires .w.soft{stroke:var(--line-strong)}
+.wires .life{stroke:#DADFE7;stroke-width:1.5;stroke-dasharray:4 5;fill:none}
+
+/* cards */
+.node{position:absolute;display:flex;align-items:center;gap:12px;padding:12px 16px;
+      border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:visible}
+.node .tx{min-width:0;flex:1}
+.node .ttl{font-size:15px;font-weight:700;color:var(--ink);line-height:1.45}
+.node .dsc{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:1px}
+.node.center{justify-content:center;text-align:center}
+.node.stack{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:12px;padding:16px 18px}
+.node.stack.focus{padding:15px 17px}
+.node.sunk{background:var(--surface);border-color:var(--line-soft)}
+.node.focus{border:2px solid var(--accent);padding:11px 15px}
+.node.focus .ttl{color:var(--accent-deep)}
+.node.faded{background:var(--surface);border:1px dashed var(--line-strong)}
+.node.faded .ttl{color:var(--muted)}
+.node .items{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.node .items li{font-size:13.5px;color:var(--body);line-height:1.5;padding-left:14px;position:relative}
+.node .items li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:2px;background:var(--line-strong)}
+
+.tile{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;border:1px solid}
+.tile svg{width:22px;height:22px;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tile.lg{width:56px;height:56px;border-radius:16px} .tile.lg svg{width:26px;height:26px}
+.tile.xl{width:66px;height:66px;border-radius:18px} .tile.xl svg{width:29px;height:29px}
+.tile.sm{width:34px;height:34px;border-radius:10px} .tile.sm svg{width:18px;height:18px}
+.t-neutral{background:#F1F3F6;border-color:#E2E6EC} .t-neutral svg{stroke:#5C6675}
+.t-edge{background:#E9F4EC;border-color:#CFE6D6} .t-edge svg{stroke:#3E8A54}
+.t-app{background:#EFEEFB;border-color:#DCDAF3} .t-app svg{stroke:#5B57C4}
+.t-view{background:#EAF4F6;border-color:#CFE3E8} .t-view svg{stroke:#2F7C8C}
+.t-data{background:#EAF0F7;border-color:#D5E0EC} .t-data svg{stroke:#3C5E85}
+.t-alert{background:#FBEBEB;border-color:#F0D4D4} .t-alert svg{stroke:#C0504D}
+.t-warn{background:#FCF1E2;border-color:#F0DCC0} .t-warn svg{stroke:#C2831A}
+.t-accent{background:var(--accent-soft);border-color:var(--accent-line)} .t-accent svg{stroke:var(--accent)}
+
+.no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:var(--accent);
+    color:#fff;font-size:13px;font-weight:700;margin-right:8px;vertical-align:1px;line-height:1}
+
+/* decision — a card with a diamond tile, surface fill */
+.node.dec{background:var(--surface);border-color:var(--line-strong);border-style:solid}
+.node.dec.focus{background:var(--paper);border-color:var(--accent)}
+
+/* terminal / end states */
+.node.term{border-radius:999px;padding:8px 22px 8px 10px;gap:10px}
+.node.term .ttl{font-size:14.5px}
+.node.term .dsc{font-size:13px}
+.node.term .dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+.node.term .dot svg{width:18px;height:18px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.node.term.ok{background:var(--accent-soft);border-color:var(--accent-line)}
+.node.term.ok .ttl{color:var(--accent-deep)} .node.term.ok .dsc{color:var(--accent-deep);opacity:.8}
+.node.term.ok .dot{background:var(--paper);border:1px solid var(--accent-line)} .node.term.ok .dot svg{stroke:var(--accent)}
+.node.term.fail{background:var(--paper);border-color:var(--bad-line)}
+.node.term.fail .ttl{color:var(--bad)}
+.node.term.fail .dot{background:var(--bad-soft);border:1px solid var(--bad-line)} .node.term.fail .dot svg{stroke:var(--bad)}
+.node.term.ext{background:var(--surface);border:1px dashed var(--line-strong)}
+.node.term.ext .ttl{color:var(--muted);font-weight:600}
+.node.term.ext .dot{background:var(--paper);border:1px solid var(--line)} .node.term.ext .dot svg{stroke:#7D8492}
+.node.term.neutral{background:var(--paper)}
+.node.term.neutral .dot{background:#F1F3F6;border:1px solid #E2E6EC} .node.term.neutral .dot svg{stroke:#5C6675}
+
+/* note card — warm */
+.node.note{background:var(--warn-soft);border-color:var(--warn-line);align-items:flex-start}
+.node.note .ttl{color:#9A6B0E;font-size:14px} .node.note .dsc{color:#7A5A12}
+
+/* state machine */
+.node.state{justify-content:center;text-align:center;border-radius:14px;padding:8px 14px;flex-direction:column;gap:0}
+.node.state .ttl{font-family:var(--font)}
+.node.state.focus{background:var(--accent-soft)}
+.pt{position:absolute;border-radius:50%}
+.pt.start{background:#5C6675}
+.pt.end{border:2px solid #5C6675;background:var(--paper)}
+.pt.end:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#5C6675}
+
+/* groups / lanes / boundaries */
+.grp{position:absolute;border:1px solid var(--line-soft);background:var(--surface);border-radius:18px}
+.grp.plain{background:var(--paper);border-color:var(--line)}
+.grp.focus{background:var(--paper);border:2px solid var(--accent);border-radius:22px}
+.grp-label{position:absolute;left:20px;top:13px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.grp.focus .grp-label{color:var(--accent)}
+.grp-note{position:absolute;right:20px;top:13px;font-size:13px;color:var(--faint);white-space:nowrap}
+
+/* labels on connectors */
+.lbl{position:absolute;z-index:3;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;color:var(--muted);background:var(--paper);border:1px solid var(--line);
+      border-radius:999px;padding:3px 13px;line-height:1.55;white-space:nowrap}
+.pill.multi{border-radius:12px;text-align:center;padding:5px 13px}
+.pill.accent{color:var(--accent-deep);border-color:var(--accent-line);background:var(--paper)}
+.pill.ok{color:var(--accent-deep);border-color:var(--accent-line);background:var(--accent-soft)}
+.pill.bad{color:var(--bad);border-color:var(--bad-line)}
+.pill.stereo{font-style:normal;color:var(--muted);border-style:dashed;border-color:var(--line-strong)}
+.chip{display:inline-block;font-size:13px;font-weight:700;color:var(--body);background:var(--paper);border:1px solid var(--line-strong);
+      border-radius:7px;padding:0 7px;line-height:20px;font-family:var(--mono)}
+
+/* legend + footnote */
+.legend{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center}
+.legend .lg-title{font-size:13px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.legend .item{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
+.legend .sw{width:20px;height:20px;border-radius:7px;border:1px solid;flex:none}
+.legend svg.ln{width:34px;height:12px;overflow:visible}
+.foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);line-height:1.8}
+
+</style></head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <div><h1>Blip — ภาพรวมสถาปัตยกรรม</h1><div class="sub">ทางเดินของข้อมูลจากตัวนับของ Windows ไปจนถึงหน้าจอ — ทุกส่วนอยู่ในกระบวนการเดียว มี background thread เดียวคือ Meter</div></div>
+    <div class="meta"><div><span class="tag">รูปที่ 1 · เอกสาร Blip SRS</span></div>
+      <div>เวอร์ชัน 1.0 · 29 กันยายน 2569</div><div>JK · Square Tech Solutions</div></div>
+  </div>
+  <div class="stage" id="stage" style="height:546px">
+<div class="grp " style="left:344.0px;top:6.0px;width:560.0px;height:530.0px;"><div class="grp-label">blip.py · กระบวนการเดียว</div></div>
+<svg class="wires" width="1012" height="546" viewBox="0 0 1012 546">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.8 L10 5 L0 9.2 z" fill="#A3ABB9"/></marker></defs>
+<path class="w" d="M304.0 284.0 L364.0 284.0" marker-end="url(#ah)"/>
+<path class="w" d="M584.0 284.0 L664.0 284.0" marker-end="url(#ah)"/>
+<path class="w" d="M474.0 326.0 L474.0 432.0" marker-end="url(#ah)"/>
+<path class="w" d="M774.0 326.0 L774.0 432.0" marker-end="url(#ah)"/>
+<path class="w dash" d="M474.0 136.0 L474.0 242.0" marker-end="url(#ah)"/>
+<path class="w dash" d="M584.0 94.0 L918.0 94.0 Q928.0 94.0 928.0 104.0 L928.0 464.0 Q928.0 474.0 918.0 474.0 L884.0 474.0" marker-end="url(#ah)"/>
+<path class="w dash" d="M271.0 432.0 L271.0 389.0 Q271.0 379.0 281.0 379.0 L398.0 379.0 Q408.0 379.0 408.0 369.0 L408.0 326.0" marker-end="url(#ah)"/>
+</svg>
+<div class="node step" data-id="cfg" style="left:364.0px;top:52.0px;width:220.0px;height:84.0px;"><div class="tile  t-neutral"><svg viewBox="0 0 24 24" class=""><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></div><div class="tx"><div class="ttl">Config</div><div class="dsc">config.json</div></div></div>
+<div class="node step" data-id="win" style="left:84.0px;top:242.0px;width:220.0px;height:84.0px;"><div class="tile  t-neutral"><svg viewBox="0 0 24 24" class=""><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg></div><div class="tx"><div class="ttl">ตัวนับของ Windows</div><div class="dsc">อ่านผ่าน psutil</div></div></div>
+<div class="node step focus" data-id="m" style="left:364.0px;top:242.0px;width:220.0px;height:84.0px;"><div class="tile  t-accent"><svg viewBox="0 0 24 24" class=""><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M17.8 3.5v3.6h-3.6M6.2 20.5v-3.6h3.6"/></svg></div><div class="tx"><div class="ttl">Meter</div><div class="dsc">background thread เดียว</div></div></div>
+<div class="node step" data-id="s" style="left:664.0px;top:242.0px;width:220.0px;height:84.0px;"><div class="tile  t-data"><svg viewBox="0 0 24 24" class=""><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><div class="tx"><div class="ttl">Store</div><div class="dsc">SQLite · usage.db</div></div></div>
+<div class="node step" data-id="etw" style="left:84.0px;top:432.0px;width:220.0px;height:84.0px;"><div class="tile  t-warn"><svg viewBox="0 0 24 24" class=""><path d="M12 3.5l9 15.5H3z"/><path d="M12 10v4M12 16.5h.01"/></svg></div><div class="tx"><div class="ttl">etw.py</div><div class="dsc">ทางเลือก · ต้องใช้สิทธิ์ admin</div></div></div>
+<div class="node step" data-id="t" style="left:364.0px;top:432.0px;width:220.0px;height:84.0px;"><div class="tile  t-view"><svg viewBox="0 0 24 24" class=""><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg></div><div class="tx"><div class="ttl">Tray icon</div><div class="dsc">วาดตัวเลขลงบิตแมป</div></div></div>
+<div class="node step" data-id="d" style="left:664.0px;top:432.0px;width:220.0px;height:84.0px;"><div class="tile  t-view"><svg viewBox="0 0 24 24" class=""><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/></svg></div><div class="tx"><div class="ttl">Dashboard</div><div class="dsc">หน้าต่าง Tk · วาดกราฟเอง</div></div></div>
+<div class="lbl " data-edge="1" style="left:624.0px;top:284.0px;transform:translate(-50%,-50%)"><span class="pill ">บันทึก</span></div>
+<div class="lbl " data-edge="2" style="left:474.0px;top:379.0px;transform:translate(-50%,-50%)"><span class="pill ">callback</span></div>
+<div class="lbl " data-edge="3" style="left:774.0px;top:379.0px;transform:translate(-50%,-50%)"><span class="pill ">คิวรียอดสรุป</span></div>
+<div class="lbl " data-edge="6" style="left:339.5px;top:379.0px;transform:translate(-50%,-50%)"><span class="pill ">เมื่อตั้ง process_monitor</span></div>
+  </div>
+  <div class="legend"><span class="lg-title">คำอธิบาย</span><span class="item"><span class="sw" style="background:#fff;border:2px solid var(--accent);width:28px;border-radius:6px"></span>thread เดียวของระบบ</span><span class="item"><span class="sw" style="background:var(--surface);border-color:var(--line-soft);width:28px"></span>กระบวนการเดียว</span><span class="item"><svg class="ln"><line x1="0" y1="6" x2="28" y2="6" stroke="#A3ABB9" stroke-width="1.6"/><path d="M26 2 L34 6 L26 10z" fill="#A3ABB9"/></svg>ทางเดินของข้อมูล</span><span class="item"><svg class="ln"><line x1="0" y1="6" x2="28" y2="6" stroke="#A3ABB9" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M26 2 L34 6 L26 10z" fill="#A3ABB9"/></svg>การอ่านค่าตั้งค่า / ส่วนที่เปิดเฉพาะเมื่อตั้งค่า</span><span class="item"><span class="sw t-view"></span>หน้าจอ</span><span class="item"><span class="sw t-data"></span>ที่เก็บข้อมูล</span><span class="item"><span class="sw t-warn"></span>ทางเลือกที่ต้องใช้สิทธิ์สูง</span></div>
+  <div class="foot">Tray ไม่มี thread ของตัวเอง รับค่าจาก Meter ผ่าน callback · Dashboard มีชีวิตเฉพาะตอนที่ผู้ใช้เปิดดู · etw.py เปิดเมื่อตั้ง process_monitor เท่านั้น และเพิ่มเธรดหนึ่งเธรด (NFR-13) · หน้าที่ของแต่ละส่วนดูตารางข้อ 2.2<br>ETW — Event Tracing for Windows · Tk — Tkinter — ชุดสร้างหน้าต่างของ Python · NFR — Non-Functional Requirement</div>
+</div>
+<script type="application/json" id="figkit-edges">[{"i": 0, "from": "win", "to": "m", "segs": [[304.0, 284.0, 364.0, 284.0]], "kind": "edge", "skip": []}, {"i": 1, "from": "m", "to": "s", "segs": [[584.0, 284.0, 664.0, 284.0]], "kind": "edge", "skip": []}, {"i": 2, "from": "m", "to": "t", "segs": [[474.0, 326.0, 474.0, 432.0]], "kind": "edge", "skip": []}, {"i": 3, "from": "s", "to": "d", "segs": [[774.0, 326.0, 774.0, 432.0]], "kind": "edge", "skip": []}, {"i": 4, "from": "cfg", "to": "m", "segs": [[474.0, 136.0, 474.0, 242.0]], "kind": "edge", "skip": []}, {"i": 5, "from": "cfg", "to": "d", "segs": [[584.0, 94.0, 928.0, 94.0], [928.0, 94.0, 928.0, 474.0], [928.0, 474.0, 884.0, 474.0]], "kind": "edge", "skip": []}, {"i": 6, "from": "etw", "to": "m", "segs": [[271.0, 432.0, 271.0, 379.0], [271.0, 379.0, 408.0, 379.0], [408.0, 379.0, 408.0, 326.0]], "kind": "edge", "skip": []}]</script>
+
+<script>
+/* figkit self-check: prints problems to the console (render-figure.py shows them as "console: ...") */
+window.addEventListener("load", function(){
+  const st = document.getElementById("stage"); if(!st) return;
+  const b = st.getBoundingClientRect(), W = st.clientWidth;
+  const R = el => { const r = el.getBoundingClientRect(); return {x:r.left-b.left, y:r.top-b.top, w:r.width, h:r.height}; };
+  const hit = (a,c,m) => a.x < c.x+c.w-m && c.x < a.x+a.w-m && a.y < c.y+c.h-m && c.y < a.y+a.h-m;
+  const segHit = (s,r,m) => { const x1=Math.min(s[0],s[2]),x2=Math.max(s[0],s[2]),y1=Math.min(s[1],s[3]),y2=Math.max(s[1],s[3]);
+      return x2 > r.x+m && x1 < r.x+r.w-m && y2 > r.y+m && y1 < r.y+r.h-m; };
+  const E = JSON.parse(document.getElementById("figkit-edges").textContent);
+  const nodes = [...st.querySelectorAll(".node")].map(e => Object.assign(R(e), {id:e.dataset.id, el:e}));
+  const lbls = [...st.querySelectorAll(".lbl")].map(e => Object.assign(R(e.firstElementChild || e), {edge:+e.dataset.edge, t:e.textContent.trim(), fl:e.classList.contains("flbl")}));
+  let n = 0; const warn = m => { n++; console.warn("CHECK " + m); };
+  for (const nd of nodes){
+    const e = nd.el;
+    if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) warn("text overflows card '" + nd.id + "' (" + e.scrollWidth + "x" + e.scrollHeight + " > " + e.clientWidth + "x" + e.clientHeight + ")");
+    if (nd.x < -1 || nd.x + nd.w > W + 1) warn("card '" + nd.id + "' is outside the stage width");
+  }
+  for (const L of lbls){
+    if (L.x < -1 || L.x + L.w > W + 1) warn("label '" + L.t + "' is outside the stage width");
+    for (const nd of nodes) if (hit(L, nd, 1)) warn("label '" + L.t + "' sits on card '" + nd.id + "'");
+    for (const M of lbls) if (M !== L && hit(L, M, 1) && L.t < M.t) warn("labels overlap: '" + L.t + "' / '" + M.t + "'");
+    if (L.fl) continue;
+    for (const ed of E){ if (ed.i === L.edge) continue;
+      for (const s of ed.segs) if (segHit(s, L, 1)) { warn("label '" + L.t + "' sits on a line (" + (ed.kind||"edge") + " " + ed.i + ")"); break; } }
+  }
+  for (const ed of E){ if (ed.kind === "life") continue;
+    for (const s of ed.segs) for (const nd of nodes){
+      if (nd.id === ed.from || nd.id === ed.to || (ed.skip||[]).includes(nd.id)) continue;
+      if (segHit(s, nd, 2)) warn("line " + ed.i + " (" + ed.from + " -> " + ed.to + ") crosses card '" + nd.id + "'");
+    } }
+  document.body.dataset.issues = n;
+  console.log("figkit check: " + n + " issue(s)");
+});
+</script>
+
+</body></html>
