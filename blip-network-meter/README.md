@@ -176,8 +176,8 @@ blip-network-meter/        โค้ดทั้งหมด (คำสั่ง
   assets/                  โลโก้ svg + png ทุกขนาด และ blip.ico (≤32 px ใช้ blip-small.svg)
                            อยู่ข้าง blip.py เพราะโปรแกรมโหลดไอคอนจาก assets/ ข้างตัวมันเอง
   build_exe.bat            แพ็กเป็น .exe ไฟล์เดียว
-docs/                      blip-srs.docx, blip-test-cases.docx
-docs/figures/              รูปในเอกสาร (blip-srs-fig1/2.png) + ภาพปก blip-cover.jpg
+docs/                      BLIP-SRS-v1.3-DRAFT.docx, BLIP-TEST-cases-v1.3-DRAFT.docx
+docs/figures/              รูปในเอกสาร (srs-architecture.png, srs-sampling-states.png) + ภาพปก cover.jpg
 docs/figures/src/          ต้นฉบับ HTML/JSON ของรูปข้างบน
 mockup/                    mockup.html แบบกดได้จริง
 ```
@@ -187,4 +187,4 @@ mockup/                    mockup.html แบบกดได้จริง
 สีแบรนด์: `#4ADE80` (down) · `#60A5FA` (up) · พื้น `#171A21`
 
 ธีมเอกสาร Word: ฟอนต์ Leelawadee UI · หัวตารางพื้น `#1B1E24` ตัวขาว · หัวข้อระดับ 1 มีเส้นใต้เขียว
-ภาพปกสร้างใหม่ได้จาก `docs/figures/src/blip-cover.html` ด้วย Edge แบบ headless (คำสั่งอยู่ในหัวไฟล์)
+ภาพปกสร้างใหม่ได้จาก `docs/figures/src/cover.html` ด้วย Edge แบบ headless (คำสั่งอยู่ในหัวไฟล์)
