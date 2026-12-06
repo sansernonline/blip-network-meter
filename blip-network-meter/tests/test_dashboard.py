@@ -90,3 +90,38 @@ def test_peak_does_not_reset_when_rate_drops(dash):
     dash._update_kpis()
     assert "peak" in dash.card_down.cget("text")
     assert dash.meter.peak_rx == 9999
+
+
+@pytest.fixture
+def canvas(tk_root):
+    import tkinter as tk
+    cv = tk.Canvas(tk_root, width=200, height=100)
+    yield cv
+    cv.destroy()
+
+
+def test_history_bar_has_rounded_top_and_flat_base(canvas):
+    item = blip.round_bar(canvas, 10, 20, 30, 90, "#4ADE80")
+    assert canvas.type(item) == "polygon"
+    pts = list(zip(*[iter(canvas.coords(item))] * 2))
+    r = blip.BAR_RADIUS
+    assert (10, 20) not in pts and (30, 20) not in pts          # top corners cut
+    assert (10, 90) in pts and (30, 90) in pts                  # base corners square
+    assert any(abs(x - (10 + r)) < 0.01 and abs(y - 20) < 0.01 for x, y in pts)
+    x0, y0, x1, y1 = canvas.bbox(item)
+    assert (x0, x1) == pytest.approx((10, 30), abs=2) and (y0, y1) == pytest.approx((20, 90), abs=2)
+
+
+def test_lower_segment_of_a_stacked_bar_stays_square(canvas):
+    # the down part sits under the up part, so only the top of the stack is rounded
+    item = blip.round_bar(canvas, 10, 20, 30, 90, "#4ADE80", rounded=False)
+    assert canvas.type(item) == "rectangle"
+
+
+def test_bar_too_thin_to_round_falls_back_to_rectangle(canvas):
+    assert canvas.type(blip.round_bar(canvas, 10, 20, 11, 90, "#4ADE80")) == "rectangle"
+
+
+def test_zero_height_bar_draws_nothing(canvas):
+    assert blip.round_bar(canvas, 10, 90, 30, 90, "#4ADE80") is None
+    assert canvas.find_all() == ()

@@ -636,6 +636,23 @@ def apply_windows_chrome(root, dark):
         logging.debug(f"Windows chrome styling unavailable: {e}")
 
 
+BAR_RADIUS = 4  # px, matches the 4px border-radius of bars in mockup.html
+
+
+def round_bar(cv, x0, y0, x1, y1, fill, rounded=True):
+    """Bar with rounded top corners and a flat base. The corners are traced as
+    real arcs: Tk's smooth=True spline undershoots the radius by about half."""
+    if y1 - y0 < 0.5:
+        return None
+    r = min(BAR_RADIUS, (x1 - x0) / 2, y1 - y0) if rounded else 0
+    if r < 1:
+        return cv.create_rectangle(x0, y0, x1, y1, fill=fill, width=0)
+    steps = [math.radians(a) for a in range(0, 91, 15)]
+    left = [(x0 + r - r * math.cos(a), y0 + r - r * math.sin(a)) for a in steps]
+    right = [(x1 - r + r * math.sin(a), y0 + r - r * math.cos(a)) for a in steps]
+    return cv.create_polygon([(x0, y1), *left, *right, (x1, y1)], fill=fill, width=0)
+
+
 class Dashboard:
     def __init__(self, root, cfg, store, meter):
         self.root, self.cfg, self.store, self.meter = root, cfg, store, meter
@@ -855,8 +872,9 @@ class Dashboard:
         for i, (rx, tx) in enumerate(data):
             x, base = pad + slot * (i + 0.5), pad + plot_h
             dh, th = (rx / top) * plot_h, (tx / top) * plot_h
-            cv.create_rectangle(x - bar_w / 2, base - dh, x + bar_w / 2, base, fill=self.pal["down"], width=0)
-            cv.create_rectangle(x - bar_w / 2, base - dh - th, x + bar_w / 2, base - dh, fill=self.pal["up"], width=0)
+            x0, x1 = x - bar_w / 2, x + bar_w / 2
+            round_bar(cv, x0, base - dh, x1, base, self.pal["down"], rounded=th < 1)
+            round_bar(cv, x0, base - dh - th, x1, base - dh, self.pal["up"])
             if i % every == 0:
                 cv.create_text(x, h - 6, text=keys[i][-2:], fill=self.pal["text2"], font=("Segoe UI", 7))
         self._axis_label(cv, w, pad, fmt_size(top))
