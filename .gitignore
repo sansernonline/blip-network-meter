@@ -17,3 +17,6 @@ desktop.ini
 
 # Scratch
 _to_delete/
+
+# Agent workspace (local state, logs)
+.claude/superuser/
