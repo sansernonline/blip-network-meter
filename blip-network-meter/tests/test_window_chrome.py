@@ -14,7 +14,7 @@ def test_set_window_icon_loads_the_ico_file(tk_root, monkeypatch):
     monkeypatch.setattr(tk_root, "iconphoto", lambda *a: calls.append(("photo", a)))
     blip.set_window_icon(tk_root)
     assert calls and calls[0][0] == "ico"
-    assert str(calls[0][1]).endswith("Blip.ico")
+    assert str(calls[0][1]).endswith("blip.ico")
 
 
 def test_set_window_icon_never_raises_when_assets_are_missing(tk_root, monkeypatch):

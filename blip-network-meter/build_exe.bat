@@ -15,7 +15,7 @@ rem etw.py is imported lazily inside ProcMonitor.start, so name it explicitly
 rem rather than relying on PyInstaller spotting the nested import.
 rem assets is bundled so the window/taskbar icon (FR-318) is still there once
 rem frozen -- onefile extracts it to a temp folder at startup (sys._MEIPASS).
-pyinstaller --onefile --noconsole --name Blip --icon assets\Blip.ico --distpath "%DIST_DIR%" --hidden-import etw --add-data "assets;assets" blip.py
+pyinstaller --onefile --noconsole --name Blip --icon assets\blip.ico --distpath "%DIST_DIR%" --hidden-import etw --add-data "assets;assets" blip.py
 
 echo.
 echo Built %DIST_DIR%\Blip.exe

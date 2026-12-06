@@ -90,14 +90,14 @@ def test_app_dir_follows_the_script_when_not_frozen(monkeypatch):
 
 def test_asset_path_reads_beside_the_script_when_not_frozen():
     # TC-099 / FR-318
-    assert blip.asset_path("Blip.ico") == Path(blip.__file__).resolve().parent / "assets" / "Blip.ico"
+    assert blip.asset_path("blip.ico") == Path(blip.__file__).resolve().parent / "assets" / "blip.ico"
 
 
 def test_asset_path_reads_from_the_pyinstaller_extraction_folder_when_frozen(monkeypatch, tmp_path):
     # TC-099 / FR-318: onefile extracts --add-data assets into sys._MEIPASS
     monkeypatch.setattr(blip.sys, "frozen", True, raising=False)
     monkeypatch.setattr(blip.sys, "_MEIPASS", str(tmp_path), raising=False)
-    assert blip.asset_path("Blip.ico") == tmp_path / "assets" / "Blip.ico"
+    assert blip.asset_path("blip.ico") == tmp_path / "assets" / "blip.ico"
 
 
 # ------------------------------------------------------------- end to end

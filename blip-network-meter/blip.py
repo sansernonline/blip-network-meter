@@ -600,7 +600,7 @@ def set_window_icon(root):
     """Windows falls back to Tk's own feather icon unless a real one is set
     (FR-318). .ico first for a crisp Windows title bar/taskbar icon; the PNGs
     are the cross-platform fallback iconphoto always understands."""
-    ico = asset_path("Blip.ico")
+    ico = asset_path("blip.ico")
     try:
         if ico.exists():
             root.iconbitmap(default=str(ico))

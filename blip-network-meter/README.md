@@ -7,6 +7,7 @@
 
 ## ติดตั้ง
 
+ทุกคำสั่งในไฟล์นี้รันจากโฟลเดอร์ `blip-network-meter/` (ไม่ใช่รากโปรเจกต์)
 สร้าง venv ของโปรเจกต์ก่อน อย่าลงแพ็กเกจทับ Python ของเครื่อง (`.gitignore` กัน `.venv/` ไว้แล้ว)
 
 ```bat
@@ -48,7 +49,7 @@ build_exe.bat
 build จากใน venv เสมอ ไม่งั้น PyInstaller เก็บแพ็กเกจที่ไม่เกี่ยวติดไปด้วยจนไฟล์บวม
 ได้ `dist\Blip-v{เวอร์ชัน}\Blip.exe` ไฟล์เดียว (เวอร์ชันดึงมาจาก `blip.APP_VERSION`
 อัตโนมัติ ไม่ต้องพิมพ์ซ้ำสองที่ — จะดูเวอร์ชันปัจจุบันก็รัน `blip.py --version` หรือ
-`Blip.exe --version` ได้) ฝังไอคอนจาก `assets\Blip.ico` แล้ว ไม่มีตัวติดตั้ง
+`Blip.exe --version` ได้) ฝังไอคอนจาก `assets\blip.ico` แล้ว ไม่มีตัวติดตั้ง
 ก๊อปไปวางที่ไหนก็เปิดได้เลย — โฟลเดอร์ `assets\` ถูกฝังเข้าไปในตัว .exe ด้วย ไม่ต้อง
 แจกไฟล์แยก ส่วนไฟล์ข้อมูล (`usage.db`, `config.json`, `blip.log`) จะไปโผล่ข้าง ๆ ตัว
 `.exe` เสมอ ไม่มีโฟลเดอร์ย่อย
@@ -143,7 +144,7 @@ ETW provider ชื่อ `Microsoft-Windows-Kernel-Network` ซึ่งยิ�
 
 ## หน้าตาแบบ Windows
 
-- **ไอคอน** — หน้าต่างและแถบงานใช้โลโก้ Blip จริง (`assets/Blip.ico` + PNG หลายขนาด)
+- **ไอคอน** — หน้าต่างและแถบงานใช้โลโก้ Blip จริง (`assets/blip.ico` + PNG หลายขนาด)
   ไม่ใช่ไอคอนขนนกเริ่มต้นของ Tk อีกต่อไป
 - **แถบชื่อเรื่องมืด + มุมโค้ง** — บน Windows 11 แถบชื่อเรื่องจะมืดตามธีมที่ตรวจพบตอนเปิด
   (DWM `DWMWA_USE_IMMERSIVE_DARK_MODE`) และมุมหน้าต่างโค้งแบบ Windows 11
@@ -163,19 +164,25 @@ ETW provider ชื่อ `Microsoft-Windows-Kernel-Network` ซึ่งยิ�
 - **FR-317** — Mica/acrylic พื้นหลังจริงและฟอนต์ Segoe UI Variable ยังไม่ได้ทำ
   (ส่วนไอคอน, แถบชื่อเรื่องมืด, มุมโค้ง และปุ่มแบบ segmented ทำแล้วด้านบน)
 
-ออกแบบไว้ใน `docs/mockup.html` แล้วทั้งหมด
+ออกแบบไว้ใน `mockup/mockup.html` (ที่รากโปรเจกต์) แล้วทั้งหมด
 
 ## โครงสร้าง
 
 ```
-blip.py            แกนหลัก: Config / Store / Meter / Tray / Dashboard (เพดาน 800 บรรทัด)
-etw.py             ETW consumer สำหรับแยกรายโปรเซส โหลดเมื่อเปิดใช้เท่านั้น (เพดาน 400)
-tests/             pytest 121 เทส
-docs/              blip-srs.docx, blip-test-cases.docx และ mockup แบบกดได้จริง
-docs/figures/      รูปในเอกสาร + ภาพปก blip-cover.jpg (ต้นฉบับ HTML อยู่ใน src/)
-assets/            โลโก้ svg + png ทุกขนาด และ Blip.ico (≤32 px ใช้ blip-small.svg)
-build_exe.bat      แพ็กเป็น .exe ไฟล์เดียว
+blip-network-meter/        โค้ดทั้งหมด (คำสั่งในไฟล์นี้รันจากโฟลเดอร์นี้)
+  blip.py                  แกนหลัก: Config / Store / Meter / Tray / Dashboard (เพดาน 800 บรรทัด)
+  etw.py                   ETW consumer สำหรับแยกรายโปรเซส โหลดเมื่อเปิดใช้เท่านั้น (เพดาน 400)
+  tests/                   pytest 121 เทส
+  assets/                  โลโก้ svg + png ทุกขนาด และ blip.ico (≤32 px ใช้ blip-small.svg)
+                           อยู่ข้าง blip.py เพราะโปรแกรมโหลดไอคอนจาก assets/ ข้างตัวมันเอง
+  build_exe.bat            แพ็กเป็น .exe ไฟล์เดียว
+docs/                      blip-srs.docx, blip-test-cases.docx
+docs/figures/              รูปในเอกสาร (blip-srs-fig1/2.png) + ภาพปก blip-cover.jpg
+docs/figures/src/          ต้นฉบับ HTML/JSON ของรูปข้างบน
+mockup/                    mockup.html แบบกดได้จริง
 ```
+
+ข้อยกเว้นจากกติกาโครงสร้าง: `.gitignore` อยู่ที่รากโปรเจกต์ (ราก git) ไม่ได้อยู่ในโฟลเดอร์โค้ด
 
 สีแบรนด์: `#4ADE80` (down) · `#60A5FA` (up) · พื้น `#171A21`
 
