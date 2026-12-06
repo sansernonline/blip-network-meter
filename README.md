@@ -171,9 +171,13 @@ ETW provider ชื่อ `Microsoft-Windows-Kernel-Network` ซึ่งยิ�
 blip.py            แกนหลัก: Config / Store / Meter / Tray / Dashboard (เพดาน 800 บรรทัด)
 etw.py             ETW consumer สำหรับแยกรายโปรเซส โหลดเมื่อเปิดใช้เท่านั้น (เพดาน 400)
 tests/             pytest 121 เทส
-docs/              SRS, Test Cases และ mockup แบบกดได้จริง
+docs/              blip-srs.docx, blip-test-cases.docx และ mockup แบบกดได้จริง
+docs/figures/      รูปในเอกสาร + ภาพปก blip-cover.jpg (ต้นฉบับ HTML อยู่ใน src/)
 assets/            โลโก้ svg + png ทุกขนาด และ Blip.ico (≤32 px ใช้ blip-small.svg)
 build_exe.bat      แพ็กเป็น .exe ไฟล์เดียว
 ```
 
 สีแบรนด์: `#4ADE80` (down) · `#60A5FA` (up) · พื้น `#171A21`
+
+ธีมเอกสาร Word: ฟอนต์ Leelawadee UI · หัวตารางพื้น `#1B1E24` ตัวขาว · หัวข้อระดับ 1 มีเส้นใต้เขียว
+ภาพปกสร้างใหม่ได้จาก `docs/figures/src/blip-cover.html` ด้วย Edge แบบ headless (คำสั่งอยู่ในหัวไฟล์)

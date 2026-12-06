@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+  Cover art for the Blip documents (SRS, Test Cases). A4 portrait at 150 px/in.
+  Text (title, version) is NOT drawn here: it is real text in Word, laid over
+  the top-left area, so the image stays the same across document versions.
+  Render: msedge --headless=new --force-device-scale-factor=2
+          --window-size=1240,1754 --screenshot=blip-cover.png blip-cover.html
+          then save as JPEG quality 88 to ../blip-cover.jpg (the PNG is ~7 MB)
+  Colours come from the app logo: tile #16181D, download #4ADE80, upload #60A5FA.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* slop-ok: neon-glow the glow is the subject: the app is a live meter and the owner asked for light and depth */
+  /* slop-ok: radial-halo light pool under the hero bars, part of the single light source */
+  /* slop-ok: stripes they are chart axis lines, faded, not decoration */
+  html, body { margin: 0; width: 1240px; height: 1754px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(900px 700px at 78% 70%, rgba(74, 222, 128, .10), transparent 70%),
+      radial-gradient(800px 600px at 96% 52%, rgba(96, 165, 250, .12), transparent 70%),
+      radial-gradient(1200px 900px at 10% 0%, #262a33 0%, #16181d 55%, #0d0f12 100%);
+  }
+  /* paper grain so the dark field is not a flat digital fill */
+  .grain { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .22; mix-blend-mode: overlay; }
+
+  /* chart axis lines behind the hero, fading out to the left */
+  .grid {
+    position: absolute; left: 0; right: 0; top: 760px; height: 760px;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.06) 0 1px, transparent 1px 95px);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+  }
+
+  /* live traffic line, the thing the app draws every second */
+  .spark { position: absolute; left: 0; top: 820px; width: 1240px; height: 520px; }
+
+  /* the hero: the two logo bars, large, lit from the top left */
+  .bar {
+    position: absolute; width: 190px; border-radius: 95px;
+  }
+  .bar::after {           /* light edge on the lit side */
+    content: ""; position: absolute; left: 22px; top: 40px; bottom: 60px; width: 26px;
+    border-radius: 13px; background: linear-gradient(to bottom, rgba(255,255,255,.55), rgba(255,255,255,0));
+  }
+  .down {
+    left: 640px; top: 790px; height: 610px;
+    background: linear-gradient(170deg, #8ff0b4 0%, #4ade80 40%, #16a34a 100%);
+    box-shadow: inset -30px -40px 60px rgba(0,0,0,.28);
+  }
+  .up {
+    left: 890px; top: 1090px; height: 310px;
+    background: linear-gradient(170deg, #bcd9ff 0%, #60a5fa 45%, #2563eb 100%);
+    box-shadow: inset -30px -40px 60px rgba(0,0,0,.28);
+  }
+  /* glow: blurred copies behind each bar (box-shadow glow left hard tile edges in headless render) */
+  .glow { position: absolute; width: 190px; border-radius: 95px; filter: blur(60px); opacity: .7; }
+  .down-g { left: 640px; top: 790px; height: 610px; background: #4ade80; }
+  .up-g   { left: 890px; top: 1090px; height: 310px; background: #60a5fa; }
+  /* glossy floor: soft mirror of each bar */
+  .reflect { position: absolute; width: 190px; border-radius: 95px; opacity: .22; filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); }
+  .down-r { left: 640px; top: 1420px; height: 300px; background: linear-gradient(to bottom, #16a34a, #4ade80); }
+  .up-r   { left: 890px; top: 1420px; height: 200px; background: linear-gradient(to bottom, #2563eb, #60a5fa); }
+  .floor {
+    position: absolute; left: 380px; right: 0; top: 1408px; height: 2px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,.35) 45%, rgba(255,255,255,.12));
+  }
+  /* bottom brand strip */
+  .strip {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 14px;
+    background: linear-gradient(to right, #22c55e, #4ade80 40%, #60a5fa 70%, #2563eb);
+  }
+  .brand { position: absolute; left: 141px; bottom: 92px; display: flex; align-items: center; gap: 22px; }
+  .brand img { width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .brand span { font: 600 30px "Segoe UI", sans-serif; color: #e6e8ec; letter-spacing: .5px; }
+  .brand small { display: block; font: 500 17px "Segoe UI", sans-serif; color: #8a93a3; letter-spacing: 4px; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <svg class="spark" viewBox="0 0 1240 520" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4ade80" stop-opacity="0"/><stop offset=".5" stop-color="#4ade80" stop-opacity=".55"/><stop offset="1" stop-color="#4ade80" stop-opacity=".2"/></linearGradient>
+      <linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity="0"/><stop offset=".5" stop-color="#60a5fa" stop-opacity=".45"/><stop offset="1" stop-color="#60a5fa" stop-opacity=".15"/></linearGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="4" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <path filter="url(#glow)" fill="none" stroke="url(#g)" stroke-width="4" stroke-linejoin="round"
+      d="M0 420 L70 400 L120 410 L170 350 L220 372 L270 300 L320 330 L370 250 L420 285 L470 190 L520 230 L560 160 L600 210 L650 120 L700 180 L760 140 L820 220 L880 170 L940 240 L1000 190 L1060 260 L1120 210 L1180 250 L1240 230"/>
+    <path filter="url(#glow)" fill="none" stroke="url(#b)" stroke-width="3" stroke-linejoin="round"
+      d="M0 470 L80 460 L140 466 L200 440 L260 452 L320 420 L380 436 L440 400 L500 418 L560 380 L620 404 L680 366 L740 392 L800 360 L860 388 L920 350 L980 380 L1040 356 L1100 384 L1160 362 L1240 374"/>
+  </svg>
+  <div class="reflect down-r"></div>
+  <div class="reflect up-r"></div>
+  <div class="floor"></div>
+  <div class="glow down-g"></div>
+  <div class="glow up-g"></div>
+  <div class="bar down"></div>
+  <div class="bar up"></div>
+  <div class="brand">
+    <img src="../../../assets/blip-256.png" alt="">
+    <div><span>Blip</span><small>NETWORK METER</small></div>
+  </div>
+  <div class="strip"></div>
+  <svg class="grain" width="1240" height="1754">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#n)"/>
+  </svg>
+</body>
+</html>
