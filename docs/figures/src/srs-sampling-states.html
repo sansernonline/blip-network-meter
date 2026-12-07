@@ -17,9 +17,9 @@
 
   .head{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;
         padding-bottom:18px;border-bottom:1px solid var(--line)}
-  .head h1{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.35}
-  .head .sub{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.55}
-  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.35}
+  .head .sub{font-size:18.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+  .meta{text-align:right;font-size:17px;color:var(--muted);line-height:1.75;white-space:nowrap}
   .meta .tag{color:var(--accent);font-weight:700}
 
   .stage{position:relative;display:grid;gap:44px;align-items:start;margin-top:30px}
@@ -30,23 +30,23 @@
   .box.sunken{background:var(--surface);border-color:var(--line-soft);border-radius:16px;padding:18px 20px 20px}
   .box.focus{border:2px solid var(--accent);border-radius:22px;padding:22px}
   .box-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:16px}
-  .box-label{font-size:13.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
-  .box.focus > .box-head .box-label{color:var(--accent);font-size:14px}
-  .box-note{font-size:13px;color:var(--faint);text-align:right}
+  .box-label{font-size:17px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+  .box.focus > .box-head .box-label{color:var(--accent);font-size:17.5px}
+  .box-note{font-size:17px;color:var(--faint);text-align:right}
   .row{display:flex;justify-content:center;gap:26px;flex-wrap:nowrap;align-items:flex-start}
   .stack{display:flex;flex-direction:column;gap:26px}
 
   .unit{display:flex;flex-direction:column;align-items:center;gap:10px;width:170px;text-align:center}
   .tile{width:66px;height:66px;border-radius:18px;display:grid;place-items:center;border:1px solid;flex:none}
   .tile svg{width:29px;height:29px;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .unit .name{font-size:16px;font-weight:700;color:var(--ink);line-height:1.45}
-  .unit .desc{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:-4px}
-  .unit .tag2{font-size:13px;color:var(--faint);margin-top:-6px}
+  .unit .name{font-size:19px;font-weight:700;color:var(--ink);line-height:1.45}
+  .unit .desc{font-size:17px;color:var(--muted);line-height:1.55;margin-top:-4px}
+  .unit .tag2{font-size:17px;color:var(--faint);margin-top:-6px}
 
   /* horizontal unit: tile left, text right */
   .hunit{display:flex;align-items:center;gap:14px;text-align:left}
-  .hunit .name{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.45}
-  .hunit .desc{font-size:13.5px;color:var(--muted);line-height:1.55}
+  .hunit .name{font-size:18.5px;font-weight:700;color:var(--ink);line-height:1.45}
+  .hunit .desc{font-size:17px;color:var(--muted);line-height:1.55}
   .hunit .tile{width:54px;height:54px;border-radius:15px}
   .hunit .tile svg{width:25px;height:25px}
 
@@ -66,55 +66,55 @@
   .wires path.wire{fill:none;stroke:var(--line-strong);stroke-width:1.6}
   .wires path.wire.planned{stroke-dasharray:7 6}
   .wire-label{position:absolute;transform:translate(-50%,-50%);z-index:2}
-  .pill{display:inline-block;font-size:13px;color:var(--muted);background:var(--paper);
+  .pill{display:inline-block;font-size:17px;color:var(--muted);background:var(--paper);
         border:1px solid var(--line);border-radius:999px;padding:4px 14px;white-space:nowrap;line-height:1.6}
-  .chip{display:inline-block;font-size:13.5px;color:var(--body);background:#fff;border:1px solid var(--line);
+  .chip{display:inline-block;font-size:17px;color:var(--body);background:#fff;border:1px solid var(--line);
         border-radius:10px;padding:5px 12px;line-height:1.55}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .endpoint{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto;
         border:1px solid var(--line);border-radius:999px;padding:8px 22px 8px 10px;width:max-content;background:#fff}
   .endpoint .tile{width:46px;height:46px;border-radius:999px}
   .endpoint .tile svg{width:22px;height:22px}
-  .endpoint .name{font-size:15.5px;font-weight:700;color:var(--ink)}
-  .endpoint .desc{font-size:13.5px;color:var(--muted)}
+  .endpoint .name{font-size:18.5px;font-weight:700;color:var(--ink)}
+  .endpoint .desc{font-size:17px;color:var(--muted)}
 
   .callout{border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:18px;padding:20px 22px}
-  .callout h3{font-size:15.5px;font-weight:700;color:#9A6B0E;margin-bottom:6px}
-  .callout p{font-size:13.5px;color:#7A5A12;line-height:1.8}
+  .callout h3{font-size:18.5px;font-weight:700;color:#9A6B0E;margin-bottom:6px}
+  .callout p{font-size:17px;color:#7A5A12;line-height:1.8}
   .callout.inline{display:flex;gap:16px;align-items:flex-start}
   .callout .tile{background:#F7EBD2;border-color:#EBD9A8;width:50px;height:50px;border-radius:14px}
   .callout .tile svg{stroke:var(--warn);width:24px;height:24px}
 
   .layer-no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;
-            background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;margin-right:9px;
+            background:var(--accent);color:#fff;font-size:17px;font-weight:700;margin-right:9px;
             vertical-align:-4px;letter-spacing:0}
 
   .legend{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
           display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
-  .legend .lg-title{font-size:13.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  .legend .lg-title{font-size:17px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
                     color:var(--muted);margin-right:4px}
-  .legend .item{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+  .legend .item{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--muted)}
   .legend .sw{width:18px;height:18px;border-radius:6px;border:1px solid}
   .legend .sw.line{width:28px;height:0;border:0;border-top:2px dashed var(--line-strong);border-radius:0}
   .foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
-        font-size:13px;color:var(--faint);line-height:1.8}
+        font-size:17px;color:var(--faint);line-height:1.8}
 
   :root{--accent-tint:#DCE6FC;--accent-soft:#EEF3FD;--accent-line:#ACC4F7;--accent-deep:#1B47A9}
   .card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px}
   .card.focus{border:2px solid var(--accent)}
   .card.ok{background:var(--accent-soft);border-color:var(--accent-line)}
   .card.faded{border:1.5px dashed #C6CCD8;background:#FBFBFD}
-  .card .name{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.45}
-  .card .desc{font-size:13.5px;color:var(--muted);line-height:1.55}
+  .card .name{font-size:18.5px;font-weight:700;color:var(--ink);line-height:1.45}
+  .card .desc{font-size:17px;color:var(--muted);line-height:1.55}
   .card.faded .name{color:var(--muted)}
-  .mono{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;font-size:13px}
+  .mono{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;font-size:17px}
   .pill.ok{color:var(--accent-deep);border-color:var(--accent-line);background:var(--accent-soft)}
   .pill.bad{color:#B04541;border-color:#F0D4D4;background:#FDF3F3}
-  .badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;margin-right:9px;vertical-align:1px}
-  .code{font-size:13px;color:var(--faint);letter-spacing:.02em}
+  .badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;margin-right:9px;vertical-align:1px}
+  .code{font-size:17px;color:var(--faint);letter-spacing:.02em}
   .legend .sw.wire{width:28px;height:0;border:0;border-top:2px solid var(--line-strong);border-radius:0}
 
-  .layer-no{font-size:13px}
+  .layer-no{font-size:17px}
 </style></head>
 <body>
 <div class="sheet">
@@ -128,16 +128,16 @@
   <div class="stage one" id="stage" style="">
     <svg class="wires" id="wires"><defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B9C0CC"/></marker></defs></svg>
-<div class="box"><div class="box-head"><span class="box-label">จังหวะการ sample ใน 60 วินาที</span><span class="box-note">แต่ละขีดคือหนึ่ง wakeup</span></div><div style="display:grid;grid-template-columns:230px 562px 1fr;gap:22px;align-items:center;padding:16px 0;border-top:1px solid var(--line-soft)">
- <div><div style="font-size:15.5px;font-weight:700;color:var(--ink)">หน้าต่าง dashboard เปิดอยู่</div><div class="mono" style="color:var(--muted)">poll_open · 1 วินาที</div></div>
+<div class="box"><div class="box-head"><span class="box-label">จังหวะการ sample ใน 60 วินาที</span><span class="box-note">แต่ละขีดคือหนึ่ง wakeup</span></div><div style="display:grid;grid-template-columns:250px 562px 1fr;gap:22px;align-items:center;padding:16px 0;border-top:1px solid var(--line-soft)">
+ <div><div style="font-size:18.5px;font-weight:700;color:var(--ink)">หน้าต่าง dashboard เปิดอยู่</div><div class="mono" style="color:var(--muted)">poll_open · 1 วินาที</div></div>
  <svg width="562" height="40" style="overflow:visible;display:block"><line x1="1" y1="20" x2="561" y2="20" stroke="#E7EAF0" stroke-width="2"/><g stroke="#8B94A6" stroke-width="2.2" stroke-linecap="round"><line x1="10.3" y1="6" x2="10.3" y2="34" /><line x1="19.7" y1="6" x2="19.7" y2="34" /><line x1="29.0" y1="6" x2="29.0" y2="34" /><line x1="38.3" y1="6" x2="38.3" y2="34" /><line x1="47.7" y1="6" x2="47.7" y2="34" /><line x1="57.0" y1="6" x2="57.0" y2="34" /><line x1="66.3" y1="6" x2="66.3" y2="34" /><line x1="75.7" y1="6" x2="75.7" y2="34" /><line x1="85.0" y1="6" x2="85.0" y2="34" /><line x1="94.3" y1="6" x2="94.3" y2="34" /><line x1="103.7" y1="6" x2="103.7" y2="34" /><line x1="113.0" y1="6" x2="113.0" y2="34" /><line x1="122.3" y1="6" x2="122.3" y2="34" /><line x1="131.7" y1="6" x2="131.7" y2="34" /><line x1="141.0" y1="6" x2="141.0" y2="34" /><line x1="150.3" y1="6" x2="150.3" y2="34" /><line x1="159.7" y1="6" x2="159.7" y2="34" /><line x1="169.0" y1="6" x2="169.0" y2="34" /><line x1="178.3" y1="6" x2="178.3" y2="34" /><line x1="187.7" y1="6" x2="187.7" y2="34" /><line x1="197.0" y1="6" x2="197.0" y2="34" /><line x1="206.3" y1="6" x2="206.3" y2="34" /><line x1="215.7" y1="6" x2="215.7" y2="34" /><line x1="225.0" y1="6" x2="225.0" y2="34" /><line x1="234.3" y1="6" x2="234.3" y2="34" /><line x1="243.7" y1="6" x2="243.7" y2="34" /><line x1="253.0" y1="6" x2="253.0" y2="34" /><line x1="262.3" y1="6" x2="262.3" y2="34" /><line x1="271.7" y1="6" x2="271.7" y2="34" /><line x1="281.0" y1="6" x2="281.0" y2="34" /><line x1="290.3" y1="6" x2="290.3" y2="34" /><line x1="299.7" y1="6" x2="299.7" y2="34" /><line x1="309.0" y1="6" x2="309.0" y2="34" /><line x1="318.3" y1="6" x2="318.3" y2="34" /><line x1="327.7" y1="6" x2="327.7" y2="34" /><line x1="337.0" y1="6" x2="337.0" y2="34" /><line x1="346.3" y1="6" x2="346.3" y2="34" /><line x1="355.7" y1="6" x2="355.7" y2="34" /><line x1="365.0" y1="6" x2="365.0" y2="34" /><line x1="374.3" y1="6" x2="374.3" y2="34" /><line x1="383.7" y1="6" x2="383.7" y2="34" /><line x1="393.0" y1="6" x2="393.0" y2="34" /><line x1="402.3" y1="6" x2="402.3" y2="34" /><line x1="411.7" y1="6" x2="411.7" y2="34" /><line x1="421.0" y1="6" x2="421.0" y2="34" /><line x1="430.3" y1="6" x2="430.3" y2="34" /><line x1="439.7" y1="6" x2="439.7" y2="34" /><line x1="449.0" y1="6" x2="449.0" y2="34" /><line x1="458.3" y1="6" x2="458.3" y2="34" /><line x1="467.7" y1="6" x2="467.7" y2="34" /><line x1="477.0" y1="6" x2="477.0" y2="34" /><line x1="486.3" y1="6" x2="486.3" y2="34" /><line x1="495.7" y1="6" x2="495.7" y2="34" /><line x1="505.0" y1="6" x2="505.0" y2="34" /><line x1="514.3" y1="6" x2="514.3" y2="34" /><line x1="523.7" y1="6" x2="523.7" y2="34" /><line x1="533.0" y1="6" x2="533.0" y2="34" /><line x1="542.3" y1="6" x2="542.3" y2="34" /><line x1="551.7" y1="6" x2="551.7" y2="34" /><line x1="561.0" y1="6" x2="561.0" y2="34" /></g></svg>
- <div style="font-size:15px;font-weight:700;color:var(--body);white-space:nowrap">60 ครั้ง / นาที</div></div><div style="display:grid;grid-template-columns:230px 562px 1fr;gap:22px;align-items:center;padding:16px 0;border-top:1px solid var(--line-soft)">
- <div><div style="font-size:15.5px;font-weight:700;color:var(--ink)">มีทราฟฟิก</div><div class="mono" style="color:var(--muted)">poll_busy · 2 วินาที</div></div>
+ <div style="font-size:18.5px;font-weight:700;color:var(--body);white-space:nowrap">60 ครั้ง / นาที</div></div><div style="display:grid;grid-template-columns:250px 562px 1fr;gap:22px;align-items:center;padding:16px 0;border-top:1px solid var(--line-soft)">
+ <div><div style="font-size:18.5px;font-weight:700;color:var(--ink)">มีทราฟฟิก</div><div class="mono" style="color:var(--muted)">poll_busy · 2 วินาที</div></div>
  <svg width="562" height="40" style="overflow:visible;display:block"><line x1="1" y1="20" x2="561" y2="20" stroke="#E7EAF0" stroke-width="2"/><g stroke="#8B94A6" stroke-width="2.2" stroke-linecap="round"><line x1="19.7" y1="6" x2="19.7" y2="34" /><line x1="38.3" y1="6" x2="38.3" y2="34" /><line x1="57.0" y1="6" x2="57.0" y2="34" /><line x1="75.7" y1="6" x2="75.7" y2="34" /><line x1="94.3" y1="6" x2="94.3" y2="34" /><line x1="113.0" y1="6" x2="113.0" y2="34" /><line x1="131.7" y1="6" x2="131.7" y2="34" /><line x1="150.3" y1="6" x2="150.3" y2="34" /><line x1="169.0" y1="6" x2="169.0" y2="34" /><line x1="187.7" y1="6" x2="187.7" y2="34" /><line x1="206.3" y1="6" x2="206.3" y2="34" /><line x1="225.0" y1="6" x2="225.0" y2="34" /><line x1="243.7" y1="6" x2="243.7" y2="34" /><line x1="262.3" y1="6" x2="262.3" y2="34" /><line x1="281.0" y1="6" x2="281.0" y2="34" /><line x1="299.7" y1="6" x2="299.7" y2="34" /><line x1="318.3" y1="6" x2="318.3" y2="34" /><line x1="337.0" y1="6" x2="337.0" y2="34" /><line x1="355.7" y1="6" x2="355.7" y2="34" /><line x1="374.3" y1="6" x2="374.3" y2="34" /><line x1="393.0" y1="6" x2="393.0" y2="34" /><line x1="411.7" y1="6" x2="411.7" y2="34" /><line x1="430.3" y1="6" x2="430.3" y2="34" /><line x1="449.0" y1="6" x2="449.0" y2="34" /><line x1="467.7" y1="6" x2="467.7" y2="34" /><line x1="486.3" y1="6" x2="486.3" y2="34" /><line x1="505.0" y1="6" x2="505.0" y2="34" /><line x1="523.7" y1="6" x2="523.7" y2="34" /><line x1="542.3" y1="6" x2="542.3" y2="34" /><line x1="561.0" y1="6" x2="561.0" y2="34" /></g></svg>
- <div style="font-size:15px;font-weight:700;color:var(--body);white-space:nowrap">30 ครั้ง / นาที</div></div><div style="display:grid;grid-template-columns:230px 562px 1fr;gap:22px;align-items:center;padding:16px 0;border-top:1px solid var(--line-soft)">
- <div><div style="font-size:15.5px;font-weight:700;color:var(--accent)">เน็ตเงียบเกิน 30 วินาที</div><div class="mono" style="color:var(--muted)">poll_idle · 5 วินาที</div></div>
+ <div style="font-size:18.5px;font-weight:700;color:var(--body);white-space:nowrap">30 ครั้ง / นาที</div></div><div style="display:grid;grid-template-columns:250px 562px 1fr;gap:22px;align-items:center;padding:16px 0;border-top:1px solid var(--line-soft)">
+ <div><div style="font-size:18.5px;font-weight:700;color:var(--accent)">เน็ตเงียบเกิน 30 วินาที</div><div class="mono" style="color:var(--muted)">poll_idle · 5 วินาที</div></div>
  <svg width="562" height="40" style="overflow:visible;display:block"><line x1="1" y1="20" x2="561" y2="20" stroke="#E7EAF0" stroke-width="2"/><g stroke="var(--accent)" stroke-width="3" stroke-linecap="round"><line x1="47.7" y1="6" x2="47.7" y2="34" /><line x1="94.3" y1="6" x2="94.3" y2="34" /><line x1="141.0" y1="6" x2="141.0" y2="34" /><line x1="187.7" y1="6" x2="187.7" y2="34" /><line x1="234.3" y1="6" x2="234.3" y2="34" /><line x1="281.0" y1="6" x2="281.0" y2="34" /><line x1="327.7" y1="6" x2="327.7" y2="34" /><line x1="374.3" y1="6" x2="374.3" y2="34" /><line x1="421.0" y1="6" x2="421.0" y2="34" /><line x1="467.7" y1="6" x2="467.7" y2="34" /><line x1="514.3" y1="6" x2="514.3" y2="34" /><line x1="561.0" y1="6" x2="561.0" y2="34" /></g></svg>
- <div style="font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap">12 ครั้ง / นาที</div></div><div style="display:grid;grid-template-columns:230px 562px 1fr;gap:22px;padding-top:6px;border-top:1px solid var(--line-soft)"><div></div><svg width="562" height="26" style="overflow:visible;display:block"><line x1="1.0" y1="0" x2="1.0" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="1.0" y="22" text-anchor="middle" font-size="13" fill="#6C7689">0</text><line x1="94.33333333333333" y1="0" x2="94.33333333333333" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="94.33333333333333" y="22" text-anchor="middle" font-size="13" fill="#6C7689">10</text><line x1="187.66666666666666" y1="0" x2="187.66666666666666" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="187.66666666666666" y="22" text-anchor="middle" font-size="13" fill="#6C7689">20</text><line x1="281.0" y1="0" x2="281.0" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="281.0" y="22" text-anchor="middle" font-size="13" fill="#6C7689">30</text><line x1="374.3333333333333" y1="0" x2="374.3333333333333" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="374.3333333333333" y="22" text-anchor="middle" font-size="13" fill="#6C7689">40</text><line x1="467.6666666666667" y1="0" x2="467.6666666666667" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="467.6666666666667" y="22" text-anchor="middle" font-size="13" fill="#6C7689">50</text><line x1="561.0" y1="0" x2="561.0" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="561.0" y="22" text-anchor="middle" font-size="13" fill="#6C7689">60</text></svg><div style="font-size:13px;color:var(--muted)">วินาที</div></div></div>
+ <div style="font-size:18.5px;font-weight:700;color:var(--accent);white-space:nowrap">12 ครั้ง / นาที</div></div><div style="display:grid;grid-template-columns:250px 562px 1fr;gap:22px;padding-top:6px;border-top:1px solid var(--line-soft)"><div></div><svg width="562" height="26" style="overflow:visible;display:block"><line x1="1.0" y1="0" x2="1.0" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="1.0" y="22" text-anchor="middle" font-size="17" fill="#6C7689">0</text><line x1="94.33333333333333" y1="0" x2="94.33333333333333" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="94.33333333333333" y="22" text-anchor="middle" font-size="17" fill="#6C7689">10</text><line x1="187.66666666666666" y1="0" x2="187.66666666666666" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="187.66666666666666" y="22" text-anchor="middle" font-size="17" fill="#6C7689">20</text><line x1="281.0" y1="0" x2="281.0" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="281.0" y="22" text-anchor="middle" font-size="17" fill="#6C7689">30</text><line x1="374.3333333333333" y1="0" x2="374.3333333333333" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="374.3333333333333" y="22" text-anchor="middle" font-size="17" fill="#6C7689">40</text><line x1="467.6666666666667" y1="0" x2="467.6666666666667" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="467.6666666666667" y="22" text-anchor="middle" font-size="17" fill="#6C7689">50</text><line x1="561.0" y1="0" x2="561.0" y2="6" stroke="#B9C0CC" stroke-width="1.5"/><text x="561.0" y="22" text-anchor="middle" font-size="17" fill="#6C7689">60</text></svg><div style="font-size:17px;color:var(--muted)">วินาที</div></div></div>
 <div style="height:22px"></div>
 <div class="callout inline"><div class="tile t-warn"><svg viewBox="0 0 24 24" class=""><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div><div><h3>ขณะเครื่องเฉย ๆ ต้องปลุกตัวเองไม่เกินประมาณ 720 ครั้งต่อชั่วโมง (NFR-01)</h3><p>เข้าสถานะ &quot;เงียบ&quot; เมื่อข้อมูลต่อ sample ต่ำกว่า idle_bytes ติดต่อกันเกิน 30 วินาที และกลับสู่สถานะปกติทันทีที่มีทราฟฟิก (FR-107)</p></div></div>
   </div>
