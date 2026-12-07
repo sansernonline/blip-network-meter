@@ -176,9 +176,10 @@ blip-network-meter/        โค้ดทั้งหมด (คำสั่ง
   assets/                  โลโก้ svg + png ทุกขนาด และ blip.ico (≤32 px ใช้ blip-small.svg)
                            อยู่ข้าง blip.py เพราะโปรแกรมโหลดไอคอนจาก assets/ ข้างตัวมันเอง
   build_exe.bat            แพ็กเป็น .exe ไฟล์เดียว
-docs/                      blip-srs-v1.4-draft.docx, blip-test-cases-v1.4-draft.docx
+docs/                      blip-srs-v1.4.docx, blip-test-cases-v1.4.docx
 docs/figures/              รูปในเอกสาร (srs-architecture.png, srs-sampling-states.png) + ภาพปก cover.jpg
-docs/figures/src/          ต้นฉบับ HTML/JSON ของรูปข้างบน
+docs/figures/doc/          รูปฉบับวางในเอกสาร (ไม่มีหัวรูป) ที่ฝังใน SRS
+docs/figures/src/          ต้นฉบับ HTML/JSON ของรูปข้างบน · สร้างใหม่ด้วย python docs/figures/render.py srs-architecture srs-sampling-states
 mockup/                    mockup.html แบบกดได้จริง
 ```
 

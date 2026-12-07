@@ -1,7 +1,6 @@
 {
  "type": "flow",
  "accent": "#2563EB",
- "version": "1.0",
  "title": "Blip — ภาพรวมสถาปัตยกรรม",
  "subtitle": "ทางเดินของข้อมูลจากตัวนับของ Windows ไปจนถึงหน้าจอ — ทุกส่วนอยู่ในกระบวนการเดียว มี background thread เดียวคือ Meter",
  "tag": "รูปที่ 1 · เอกสาร Blip SRS",
