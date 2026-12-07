@@ -38,7 +38,7 @@
 
   /* the hero: the two logo bars, large, lit from the top left */
   .bar {
-    position: absolute; width: 190px; border-radius: 95px;
+    position: absolute; width: 190px; border-radius: 32px 32px 0 0;   /* rounded top, flat base: same 1:6 corner ratio as the dashboard bars (BAR_RADIUS 4 on 24px) */
   }
   .bar::after {           /* light edge on the lit side */
     content: ""; position: absolute; left: 22px; top: 40px; bottom: 60px; width: 26px;
@@ -55,11 +55,11 @@
     box-shadow: inset -30px -40px 60px rgba(0,0,0,.28);
   }
   /* glow: blurred copies behind each bar (box-shadow glow left hard tile edges in headless render) */
-  .glow { position: absolute; width: 190px; border-radius: 95px; filter: blur(60px); opacity: .7; }
+  .glow { position: absolute; width: 190px; border-radius: 32px 32px 0 0; filter: blur(60px); opacity: .7; }
   .down-g { left: 640px; top: 790px; height: 610px; background: #4ade80; }
   .up-g   { left: 890px; top: 1090px; height: 310px; background: #60a5fa; }
   /* glossy floor: soft mirror of each bar */
-  .reflect { position: absolute; width: 190px; border-radius: 95px; opacity: .22; filter: blur(6px);
+  .reflect { position: absolute; width: 190px; border-radius: 0 0 32px 32px; opacity: .22; filter: blur(6px);
     -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); }
   .down-r { left: 640px; top: 1420px; height: 300px; background: linear-gradient(to bottom, #16a34a, #4ade80); }
   .up-r   { left: 890px; top: 1420px; height: 200px; background: linear-gradient(to bottom, #2563eb, #60a5fa); }

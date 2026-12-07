@@ -21,6 +21,8 @@
   .head .sub{font-size:18.5px;color:var(--muted);margin-top:6px;line-height:1.55}
   .meta{text-align:right;font-size:17px;color:var(--muted);line-height:1.75;white-space:nowrap}
   .meta .tag{color:var(--accent);font-weight:700}
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:block}
 
   .stage{position:relative;display:grid;gap:44px;align-items:start;margin-top:30px}
   .stage.one{grid-template-columns:1fr;gap:0}
@@ -119,9 +121,10 @@
 <body>
 <div class="sheet">
   <div class="head">
-    <div><h1>จังหวะการ sample ตามสถานะ</h1><div class="sub">Meter ปรับรอบการอ่านตัวนับเองตามสถานะ (FR-106) — ยิ่งขีดห่างยิ่งใช้พลังงานน้อย (FR-107)</div></div>
+    <div><img class="logo" src="../../../blip-network-meter/assets/blip.svg" alt="" onerror="this.remove()"><h1>จังหวะการ sample ตามสถานะ</h1><div class="sub">Meter ปรับรอบการอ่านตัวนับเองตามสถานะ (FR-106) — ยิ่งขีดห่างยิ่งใช้พลังงานน้อย (FR-107)</div></div>
     <div class="meta">
-      <div><span class="tag">รูปที่ 2 · เอกสาร Blip SRS</span></div>
+      <div><span class="tag">รูปที่ 2 · เอกสาร SRS</span></div>
+      <div>เวอร์ชัน 1.1 · 7 ธันวาคม 2569</div>
       <div>JK · Square Tech Solutions</div>
     </div>
   </div>

@@ -1,203 +1,375 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><title>Blip — ภาพรวมสถาปัตยกรรม</title>
+<html lang="th"><head><meta charset="utf-8">
+<title>Blip — ภาพรวมสถาปัตยกรรม</title>
+<!--
+  โครงที่ 4 · Flow — ของ skill `diagrams`
+  ใช้ตอบคำถาม "ข้อความ 1 ชิ้น (คำขอ · งาน · เอกสาร) วิ่งผ่านอะไรบ้าง ตามลำดับไหน"
+  รายละเอียด: references/layout-flow.md
+
+  สีทั้งรูปมาจาก --accent ตัวเดียว = สีหลักของโปรเจกต์ (ลำดับการหาสีอยู่ใน SKILL.md ข้อ 5)
+  ลองสีอื่นโดยไม่แก้ไฟล์:  figure-flow.html#accent=0F8B8D
+  สีพื้นตามดีไซน์ของโปรเจกต์ (ให้ตรงกับเด็ค):  #accent=E10613&bg=09090A  ·  #bg=F7F3EC
+  พื้นเข้มคำนวณเทาจากขาว พื้นสว่างคำนวณจากดำ · #dark = ย่อของ bg=09090A
+
+  แก้ 6 ที่:  1.--accent  2.หัวรูป + คำอธิบายสัญลักษณ์  3.คอลัมน์ซ้าย (ผู้ใช้ · ช่องทาง)
+             4.กล่อง .focus (ชั้นของระบบ)  5.คอลัมน์ขวา (บริการภายนอก · ข้อมูล)  6.WIRES ท้ายไฟล์
+  เรนเดอร์:  python render-figure.py figure-flow.html figure.png 2
+-->
 <style>
-:root{
-  --ink:#1A2033; --body:#333B4A; --muted:#6C7689; --faint:#98A1B3;
-  --line:#E7EAF0; --line-soft:#EFF1F5; --line-strong:#C6CCD8; --wire:#A3ABB9;
-  --surface:#F8F9FC; --paper:#FFFFFF;
-  --warn:#C2831A; --warn-soft:#FDF6E7; --warn-line:#E8D6A6;
-  --bad:#B4443F; --bad-soft:#FBEFEE; --bad-line:#EFD3D1;
-  --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",Consolas,"DejaVu Sans Mono",monospace;
-  --accent:#2563EB;--accent-deep:#1B47A9;--accent-soft:#EEF3FD;--accent-tint:#DCE6FC;--accent-line:#ACC4F7;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--paper);color:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5}
-.sheet{width:1100px;padding:40px 44px 32px;background:var(--paper)}
+  :root{
+    /* ① สีหลักของโปรเจกต์ — แก้ที่นี่ที่เดียว เฉดอื่นคำนวณให้เอง */
+    --accent:#2563EB;
 
-/* header — 5 parts */
-.head{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
-.head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.35}
-.head .sub{font-size:18.5px;color:var(--muted);margin-top:5px;max-width:650px;line-height:1.55}
-.meta{text-align:right;font-size:17px;color:var(--muted);line-height:1.75;white-space:nowrap}
-.meta .tag{color:var(--accent);font-weight:700}
+    --accent-deep:color-mix(in srgb, var(--accent) 72%, #000);
+    --accent-tint:color-mix(in srgb, var(--accent) 8%, #fff);
+    --accent-line:color-mix(in srgb, var(--accent) 30%, #fff);
+    --on-accent:#fff;                 /* สคริปต์เปลี่ยนเป็นสีเข้มเองถ้า accent สว่างเกิน */
+    --flow:var(--accent-deep);        /* เส้นทางหลักของข้อมูล */
 
-.stage{position:relative;margin-top:30px;width:1012px}
-.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.wires .w{fill:none;stroke:var(--wire);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-.wires .w.dash{stroke-dasharray:6 5}
-.wires .w.soft{stroke:var(--line-strong)}
-.wires .life{stroke:#DADFE7;stroke-width:1.5;stroke-dasharray:4 5;fill:none}
+    --ink:#333B4A; --body:#414957; --muted:#7D8492; --faint:#A9AEB9;
+    --line:#CBD2DC; --line-soft:#F0F2F7; --line-strong:#C6CCD8;
+    --surface:#F7F8FB; --surface-2:#EEF1F6; --paper:#FFFFFF; --card:#FFFFFF;
+    --shadow-1:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.06);
+    --shadow-2:0 1px 2px rgba(16,24,40,.08),0 8px 24px -4px rgba(16,24,40,.12);
+    --font:"Noto Sans Thai","IBM Plex Sans Thai",Tahoma,Loma,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--body);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .sheet{width:2000px;padding:48px 56px 40px}
 
-/* cards */
-.node{position:absolute;display:flex;align-items:center;gap:12px;padding:12px 16px;
-      border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:visible}
-.node .tx{min-width:0;flex:1}
-.node .ttl{font-size:18.5px;font-weight:700;color:var(--ink);line-height:1.45}
-.node .dsc{font-size:17px;color:var(--muted);line-height:1.55;margin-top:1px}
-.node.center{justify-content:center;text-align:center}
-.node.stack{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:12px;padding:16px 18px}
-.node.stack.focus{padding:15px 17px}
-.node.sunk{background:var(--surface);border-color:var(--line-soft)}
-.node.focus{border:2px solid var(--accent);padding:11px 15px}
-.node.focus .ttl{color:var(--accent-deep)}
-.node.faded{background:var(--surface);border:1px dashed var(--line-strong)}
-.node.faded .ttl{color:var(--muted)}
-.node .items{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:3px}
-.node .items li{font-size:17px;color:var(--body);line-height:1.5;padding-left:14px;position:relative}
-.node .items li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:2px;background:var(--line-strong)}
+  /* ── หัวรูป ─────────────────────────────── */
+  /* โลโก้โปรเจกต์หน้าชื่อรูป — ไม่มีไฟล์ = รูปหายเอง หัวรูปกลับเป็นแบบไม่มีโลโก้ */
+  .head > div:first-child:has(> .logo){display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .head .logo{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;
+        padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .head h1 .brand{color:var(--accent-deep)}
+  .head .sub{font-size:15px;color:var(--muted);margin-top:5px}
+  .meta{text-align:right;font-size:13px;color:var(--muted);line-height:1.75;white-space:nowrap}
+  .meta .tag{color:var(--accent-deep);font-weight:700}
+  .legend{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px;color:var(--muted)}
 
-.tile{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;border:1px solid}
-.tile svg{width:22px;height:22px;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tile.lg{width:56px;height:56px;border-radius:16px} .tile.lg svg{width:26px;height:26px}
-.tile.xl{width:66px;height:66px;border-radius:18px} .tile.xl svg{width:29px;height:29px}
-.tile.sm{width:34px;height:34px;border-radius:10px} .tile.sm svg{width:18px;height:18px}
-.t-neutral{background:#F1F3F6;border-color:#E2E6EC} .t-neutral svg{stroke:#5C6675}
-.t-edge{background:#E9F4EC;border-color:#CFE6D6} .t-edge svg{stroke:#3E8A54}
-.t-app{background:#EFEEFB;border-color:#DCDAF3} .t-app svg{stroke:#5B57C4}
-.t-view{background:#EAF4F6;border-color:#CFE3E8} .t-view svg{stroke:#2F7C8C}
-.t-data{background:#EAF0F7;border-color:#D5E0EC} .t-data svg{stroke:#3C5E85}
-.t-alert{background:#FBEBEB;border-color:#F0D4D4} .t-alert svg{stroke:#C0504D}
-.t-warn{background:#FCF1E2;border-color:#F0DCC0} .t-warn svg{stroke:#C2831A}
-.t-accent{background:var(--accent-soft);border-color:var(--accent-line)} .t-accent svg{stroke:var(--accent)}
+  /* ── โครงหน้า: ผู้ใช้ → ช่องทาง → ระบบ → ภายนอก ── */
+  .stage{position:relative;display:grid;grid-template-columns:270px 340px 1fr 370px;
+         gap:136px;align-items:center;margin-top:48px}
+  .col{display:flex;flex-direction:column;gap:32px}
 
-.no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:var(--accent);
-    color:#fff;font-size:17px;font-weight:700;margin-right:8px;vertical-align:1px;line-height:1}
+  /* กลุ่มเส้นทึบ 1px พื้นเข้มขึ้น 1 ขั้น ไม่มีเงา — ป้ายชื่อนั่งบนขอบ */
+  .group{position:relative;border:1px solid var(--line-strong);border-radius:20px;background:var(--surface-2);
+         padding:32px 16px 16px;display:flex;flex-direction:column;gap:16px}
+  .glabel{position:absolute;top:-11px;left:16px;background:var(--paper);padding:0 8px;
+          font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 
-/* decision — a card with a diamond tile, surface fill */
-.node.dec{background:var(--surface);border-color:var(--line-strong);border-style:solid}
-.node.dec.focus{background:var(--paper);border-color:var(--accent)}
+  /* การ์ดในกลุ่ม: ไอคอนซ้าย ชื่อขวา */
+  .card{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);
+        border-radius:16px;background:var(--card);padding:16px;box-shadow:var(--shadow-1)}
+  .card .name{font-size:16px;font-weight:700;color:var(--ink);line-height:1.45}
+  .card .desc{font-size:13.5px;color:var(--muted);line-height:1.5}
+  .tile{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;border:1px solid}
+  .tile svg{width:26px;height:26px;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
-/* terminal / end states */
-.node.term{border-radius:999px;padding:8px 22px 8px 10px;gap:10px}
-.node.term .ttl{font-size:18px}
-.node.term .dsc{font-size:17px}
-.node.term .dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
-.node.term .dot svg{width:18px;height:18px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.node.term.ok{background:var(--accent-soft);border-color:var(--accent-line)}
-.node.term.ok .ttl{color:var(--accent-deep)} .node.term.ok .dsc{color:var(--accent-deep);opacity:.8}
-.node.term.ok .dot{background:var(--paper);border:1px solid var(--accent-line)} .node.term.ok .dot svg{stroke:var(--accent)}
-.node.term.fail{background:var(--paper);border-color:var(--bad-line)}
-.node.term.fail .ttl{color:var(--bad)}
-.node.term.fail .dot{background:var(--bad-soft);border:1px solid var(--bad-line)} .node.term.fail .dot svg{stroke:var(--bad)}
-.node.term.ext{background:var(--surface);border:1px dashed var(--line-strong)}
-.node.term.ext .ttl{color:var(--muted);font-weight:600}
-.node.term.ext .dot{background:var(--paper);border:1px solid var(--line)} .node.term.ext .dot svg{stroke:#7D8492}
-.node.term.neutral{background:var(--paper)}
-.node.term.neutral .dot{background:#F1F3F6;border:1px solid #E2E6EC} .node.term.neutral .dot svg{stroke:#5C6675}
+  /* สีไอคอน — ชุดเดียวกับ figure-template.html ต้องแปลว่าอะไรได้ทุกสี */
+  .t-neutral{background:#F1F3F6;border-color:#E2E6EC} .t-neutral svg{stroke:#5C6675}
+  .t-edge   {background:#E9F4EC;border-color:#CFE6D6} .t-edge svg{stroke:#3E8A54}
+  .t-app    {background:#EFEEFB;border-color:#DCDAF3} .t-app svg{stroke:#5B57C4}
+  .t-view   {background:#E9F1FB;border-color:#D3E2F4} .t-view svg{stroke:#2A6FC0}
+  .t-data   {background:#EAF0F7;border-color:#D5E0EC} .t-data svg{stroke:#3C5E85}
+  .t-alert  {background:#FBEBEB;border-color:#F0D4D4} .t-alert svg{stroke:#C0504D}
+  .t-warn   {background:#FCF1E2;border-color:#F0DCC0} .t-warn svg{stroke:#C2831A}
 
-/* note card — warm */
-.node.note{background:var(--warn-soft);border-color:var(--warn-line);align-items:flex-start}
-.node.note .ttl{color:#9A6B0E;font-size:17.5px} .node.note .dsc{color:#7A5A12}
+  /* ── สีพื้นจากดีไซน์ของโปรเจกต์ (#bg=xxxxxx) — เทาทุกระดับผสมจากสีพื้น จึงอมโทนเดียวกัน ── */
+  html.dark, html.tinted{ --paper:var(--bg); }
+  html.dark{
+    --surface-2:color-mix(in srgb, var(--bg), #fff 4%);
+    --card:color-mix(in srgb, var(--bg), #fff 4.5%); --surface:color-mix(in srgb, var(--bg), #fff 2%);
+    --line:color-mix(in srgb, var(--bg), #fff 12%);  --line-soft:color-mix(in srgb, var(--bg), #fff 7%);
+    --line-strong:color-mix(in srgb, var(--bg), #fff 20%);
+    --faint:color-mix(in srgb, var(--bg), #fff 40%); --muted:color-mix(in srgb, var(--bg), #fff 63%);
+    --body:color-mix(in srgb, var(--bg), #fff 82%);  --ink:color-mix(in srgb, var(--bg), #fff 96%);
+    --accent-deep:color-mix(in srgb, var(--accent) 62%, #fff);
+    --accent-tint:color-mix(in srgb, var(--accent) 16%, var(--card));
+    --accent-line:color-mix(in srgb, var(--accent) 50%, var(--card));
+  }
+  html.tinted{
+    --surface-2:color-mix(in srgb, var(--bg), #000 4%);
+    --card:color-mix(in srgb, var(--bg), #fff 60%); --surface:color-mix(in srgb, var(--bg), #000 2%);
+    --line:color-mix(in srgb, var(--bg), #0E1116 11%); --line-soft:color-mix(in srgb, var(--bg), #0E1116 6%);
+    --line-strong:color-mix(in srgb, var(--bg), #0E1116 20%);
+  }
+  html.dark .tile{background:color-mix(in srgb, var(--bg), #fff 8%);border-color:color-mix(in srgb, var(--bg), #fff 15%)}
+  html.dark .t-neutral svg{stroke:#B4BAC4} html.dark .t-edge svg{stroke:#7CC495}
+  html.dark .t-app svg{stroke:#A9A6F0}     html.dark .t-view svg{stroke:#7FB2EC}
+  html.dark .t-data svg{stroke:#95B4D8}    html.dark .t-alert svg{stroke:#EC8B88}
+  html.dark .t-warn svg{stroke:#E5B25C}
 
-/* state machine */
-.node.state{justify-content:center;text-align:center;border-radius:14px;padding:8px 14px;flex-direction:column;gap:0}
-.node.state .ttl{font-family:var(--font)}
-.node.state.focus{background:var(--accent-soft)}
-.pt{position:absolute;border-radius:50%}
-.pt.start{background:#5C6675}
-.pt.end{border:2px solid #5C6675;background:var(--paper)}
-.pt.end:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#5C6675}
+  /* ── กล่องเครื่องที่รัน (เทา) ครอบกล่อง .focus (สีหลัก) ── */
+  .host{position:relative;border:1.5px solid var(--line-strong);border-radius:24px;
+        background:var(--surface);padding:40px 24px 24px;box-shadow:var(--shadow-2)}
+  .tab{position:absolute;top:-15px;left:24px;display:inline-flex;align-items:center;gap:8px;
+       font-size:14px;font-weight:700;border-radius:10px;padding:4px 14px;white-space:nowrap}
+  .host > .tab{background:var(--paper);border:1.5px solid var(--line-strong);color:var(--body)}
+  .tab svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .focus{position:relative;border:2px solid var(--accent);border-radius:20px;background:var(--card);
+         padding:40px 24px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow-2)}
+  .focus > .tab{background:var(--accent);color:var(--on-accent);border:0}
 
-/* groups / lanes / boundaries */
-.grp{position:absolute;border:1px solid var(--line-soft);background:var(--surface);border-radius:18px}
-.grp.plain{background:var(--paper);border-color:var(--line)}
-.grp.focus{background:var(--paper);border:2px solid var(--accent);border-radius:22px}
-.grp-label{position:absolute;left:20px;top:13px;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.grp.focus .grp-label{color:var(--accent)}
-.grp-note{position:absolute;right:20px;top:13px;font-size:17px;color:var(--faint);white-space:nowrap}
+  /* ชั้นในระบบ: ชื่อ | หน้าที่ */
+  .layer{display:grid;grid-template-columns:168px 1fr;gap:16px;align-items:center;
+         border:1px solid var(--line);border-radius:12px;padding:12px 18px;background:var(--card)}
+  .layer .lname{font-size:16px;font-weight:700;color:var(--ink)}
+  .layer .ldesc{font-size:13.5px;color:var(--muted);line-height:1.5}
+  .nw{white-space:nowrap}
+  .sep-off{display:none}   /* a "·" that lands at a line edge is hidden: the line break separates */
+  .layer.guard{background:var(--accent-tint);border-color:var(--accent-line)}   /* ชั้นที่ต้องเน้น ใช้ไม่เกิน 2 ชั้น */
 
-/* labels on connectors */
-.lbl{position:absolute;z-index:3;white-space:nowrap}
-.pill{display:inline-block;font-size:17px;color:var(--muted);background:var(--paper);border:1px solid var(--line);
-      border-radius:999px;padding:3px 13px;line-height:1.55;white-space:nowrap}
-.pill.multi{border-radius:12px;text-align:center;padding:5px 13px}
-.pill.accent{color:var(--accent-deep);border-color:var(--accent-line);background:var(--paper)}
-.pill.ok{color:var(--accent-deep);border-color:var(--accent-line);background:var(--accent-soft)}
-.pill.bad{color:var(--bad);border-color:var(--bad-line)}
-.pill.stereo{font-style:normal;color:var(--muted);border-style:dashed;border-color:var(--line-strong)}
-.chip{display:inline-block;font-size:17px;font-weight:700;color:var(--body);background:var(--paper);border:1px solid var(--line-strong);
-      border-radius:7px;padding:0 7px;line-height:20px;font-family:var(--mono)}
+  /* ── เส้นและลำดับ ───────────────────────── */
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}  /* อยู่บนกล่อง เพื่อให้หัวลูกศรถึงชั้นข้างใน */
+  .wires path.wire{fill:none;stroke:var(--flow);stroke-width:1.8;stroke-linejoin:round}
+  .wires path.wire.planned{stroke-dasharray:7 6;stroke:var(--line-strong)}
+  .wires .head-fill{fill:var(--flow)}
+  .wires .head-fill-planned{fill:var(--line-strong)}
+  .wire-label{position:absolute;transform:translate(-50%,-100%);z-index:2;
+              font-size:13px;font-weight:700;color:var(--accent-deep);white-space:nowrap;
+              background:var(--paper);padding:0 4px;line-height:1.5}
+  .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+        background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;
+        box-shadow:0 0 0 3px var(--paper);line-height:1}
+  .wires-steps{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .wires-steps .step{position:absolute;transform:translate(-50%,-50%);z-index:3}
 
-/* legend + footnote */
-.legend{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center}
-.legend .lg-title{font-size:17px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);margin-right:4px}
-.legend .item{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--muted)}
-.legend .sw{width:20px;height:20px;border-radius:7px;border:1px solid;flex:none}
-.legend svg.ln{width:34px;height:12px;overflow:visible}
-.foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:17px;color:var(--faint);line-height:1.8}
+  .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
+        font-size:13px;color:var(--faint);line-height:1.8}
 
+  /* Blip SRS: sheet 1100px placed 16.2 cm wide on a portrait A4 page → text >= 17px */
+  .sheet{width:1100px;padding:40px 44px 32px}
+  .head .logo{width:44px;height:44px}
+  .head h1{font-size:30px} .head .sub{font-size:18px;line-height:1.55} .meta{font-size:17px}
+  .stage{grid-template-columns:250px 1fr 250px;gap:96px;margin-top:44px;align-items:center}
+  .col{gap:28px}
+  .group{padding:30px 12px 12px;gap:12px;border-radius:18px}
+  .glabel{font-size:17px;top:-14px;left:12px}
+  .card{gap:12px;padding:12px;border-radius:14px}
+  .card .name{font-size:19px} .card .desc{font-size:17px}
+  .tile{width:48px;height:48px;border-radius:14px} .tile svg{width:24px;height:24px}
+  .host{padding:34px 14px 14px;border-radius:22px}
+  .tab{font-size:17px;top:-16px;left:14px;padding:3px 12px}
+  .focus{padding:34px 14px 14px;gap:12px;border-radius:18px}
+  .layer{grid-template-columns:1fr;gap:2px;padding:10px 14px}
+  .layer .lname{font-size:19px} .layer .ldesc{font-size:17px}
+  .wire-label{font-size:17px}
+  .step{width:28px;height:28px;font-size:17px}
+  .foot{margin-top:32px;font-size:17px}
 </style></head>
 <body>
 <div class="sheet">
+
+  <!-- ② หัวรูป: ชื่อ · คำขยาย · เลขรูป · เวอร์ชันกับวันที่ · เจ้าของ + คำอธิบายเลขลำดับ -->
   <div class="head">
-    <div><h1>Blip — ภาพรวมสถาปัตยกรรม</h1><div class="sub">ทางเดินของข้อมูลจากตัวนับของ Windows ไปจนถึงหน้าจอ — ทุกส่วนอยู่ในกระบวนการเดียว มี background thread เดียวคือ Meter</div></div>
-    <div class="meta"><div><span class="tag">รูปที่ 1 · เอกสาร Blip SRS</span></div>
-      <div>JK · Square Tech Solutions</div></div>
+    <div>
+      <img class="logo" src="../../../blip-network-meter/assets/blip.svg" alt="" onerror="this.remove()">
+      <h1><span class="brand">Blip</span> — ภาพรวมสถาปัตยกรรม</h1>
+      <div class="sub">ค่าความเร็ว 1 รอบ sample วิ่งจากตัวนับของ Windows ผ่าน Meter ไปถึงไอคอนและฐานข้อมูล · ทุกส่วนอยู่ในกระบวนการเดียว</div>
+    </div>
+    <div class="meta">
+      <div><span class="tag">รูปที่ 1 · เอกสาร SRS</span></div>
+      <div>เวอร์ชัน 2.0 · 7 ธันวาคม 2569</div>
+      <div>JK · Square Tech Solutions</div>
+      <div class="legend"><span class="step">1</span>–<span class="step">2</span> ลำดับของ 1 รอบ sample</div>
+    </div>
   </div>
-  <div class="stage" id="stage" style="height:638px">
-<div class="grp " style="left:316px;top:6px;width:694px;height:626px;"><div class="grp-label">blip.py · กระบวนการเดียว</div></div>
-<svg class="wires" width="1012" height="638" viewBox="0 0 1012 638">
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0.8 L10 5 L0 9.2 z" fill="#A3ABB9"/></marker></defs>
-<path class="w" d="M270.0 334.0 L340.0 334.0" marker-end="url(#ah)"/>
-<path class="w" d="M600.0 334.0 L710.0 334.0" marker-end="url(#ah)"/>
-<path class="w" d="M470.0 390.0 L470.0 500.0" marker-end="url(#ah)"/>
-<path class="w" d="M840.0 390.0 L840.0 500.0" marker-end="url(#ah)"/>
-<path class="w dash" d="M470.0 168.0 L470.0 278.0" marker-end="url(#ah)"/>
-<path class="w dash" d="M600.0 112.0 L984.0 112.0 Q994.0 112.0 994.0 122.0 L994.0 546.0 Q994.0 556.0 984.0 556.0 L970.0 556.0" marker-end="url(#ah)"/>
-<path class="w dash" d="M140.0 500.0 L140.0 455.0 Q140.0 445.0 150.0 445.0 L390.0 445.0 Q400.0 445.0 400.0 435.0 L400.0 390.0" marker-end="url(#ah)"/>
-</svg>
-<div class="node step" data-id="cfg" style="left:340px;top:56px;width:260px;height:112px;"><div class="tile  t-neutral"><svg viewBox="0 0 24 24" class=""><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></div><div class="tx"><div class="ttl">Config</div><div class="dsc">config.json</div></div></div>
-<div class="node step" data-id="win" style="left:10px;top:278px;width:260px;height:112px;"><div class="tile  t-neutral"><svg viewBox="0 0 24 24" class=""><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg></div><div class="tx"><div class="ttl">ตัวนับของ Windows</div><div class="dsc">อ่านผ่าน psutil</div></div></div>
-<div class="node step focus" data-id="m" style="left:340px;top:278px;width:260px;height:112px;"><div class="tile  t-accent"><svg viewBox="0 0 24 24" class=""><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M17.8 3.5v3.6h-3.6M6.2 20.5v-3.6h3.6"/></svg></div><div class="tx"><div class="ttl">Meter</div><div class="dsc">background thread เดียว</div></div></div>
-<div class="node step" data-id="s" style="left:710px;top:278px;width:260px;height:112px;"><div class="tile  t-data"><svg viewBox="0 0 24 24" class=""><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><div class="tx"><div class="ttl">Store</div><div class="dsc">SQLite · usage.db</div></div></div>
-<div class="node step" data-id="etw" style="left:10px;top:500px;width:260px;height:112px;"><div class="tile  t-warn"><svg viewBox="0 0 24 24" class=""><path d="M12 3.5l9 15.5H3z"/><path d="M12 10v4M12 16.5h.01"/></svg></div><div class="tx"><div class="ttl">etw.py</div><div class="dsc">ทางเลือก · ต้องใช้สิทธิ์ admin</div></div></div>
-<div class="node step" data-id="t" style="left:340px;top:500px;width:260px;height:112px;"><div class="tile  t-view"><svg viewBox="0 0 24 24" class=""><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg></div><div class="tx"><div class="ttl">Tray icon</div><div class="dsc">วาดตัวเลขลงบิตแมป</div></div></div>
-<div class="node step" data-id="d" style="left:710px;top:500px;width:260px;height:112px;"><div class="tile  t-view"><svg viewBox="0 0 24 24" class=""><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/></svg></div><div class="tx"><div class="ttl">Dashboard</div><div class="dsc">หน้าต่าง Tk · วาดกราฟเอง</div></div></div>
-<div class="lbl " data-edge="1" style="left:655.0px;top:334.0px;transform:translate(-50%,-50%)"><span class="pill ">บันทึก</span></div>
-<div class="lbl " data-edge="2" style="left:470.0px;top:445.0px;transform:translate(-50%,-50%)"><span class="pill ">callback</span></div>
-<div class="lbl " data-edge="3" style="left:840.0px;top:445.0px;transform:translate(-50%,-50%)"><span class="pill ">คิวรียอดสรุป</span></div>
-<div class="lbl " data-edge="6" style="left:270.0px;top:445.0px;transform:translate(-50%,-50%)"><span class="pill ">เมื่อตั้ง process_monitor</span></div>
+
+  <div class="stage" id="stage">
+    <svg class="wires" id="wires"><defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="head-fill" d="M0 0 L10 5 L0 10 z"/></marker>
+      <marker id="ah-planned" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="head-fill-planned" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs></svg>
+    <div class="wires-steps" id="steps"></div>
+
+    <!-- ③ แหล่งข้อมูลของ Windows -->
+    <div class="group">
+      <span class="glabel">แหล่งข้อมูลของ Windows</span>
+      <div class="card" id="s-win">
+        <div class="tile t-neutral"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg></div>
+        <div><div class="name">ตัวนับเครือข่าย</div><div class="desc">psutil · ไบต์รับ-ส่ง ของทุก interface</div></div>
+      </div>
+      <div class="card" id="s-etw">
+        <div class="tile t-warn"><svg viewBox="0 0 24 24"><path d="M12 3.5l9 15.5H3z"/><path d="M12 10v4M12 16.5h.01"/></svg></div>
+        <div><div class="name">ETW</div><div class="desc">ยอดรายโปรเซส · ทางเลือก ต้องใช้สิทธิ์ admin</div></div>
+      </div>
+    </div>
+
+    <!-- ④ เครื่องที่รัน → ระบบที่รูปนี้อธิบาย -->
+    <div class="host">
+      <span class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg>เครื่อง Windows 10 / 11</span>
+      <div class="focus" id="sys">
+        <span class="tab">Blip — blip.py กระบวนการเดียว</span>
+        <div class="layer" id="l-cfg"><div class="lname">Config</div><div class="ldesc">อ่าน config.json ตอนเริ่ม · สร้างค่าเริ่มต้น ถ้าไม่มีไฟล์</div></div>
+        <div class="layer guard" id="l-meter"><div class="lname">Meter</div><div class="ldesc">background thread เดียว · อ่านตัวนับทุก 1–5 วินาที ตามสถานะ</div></div>
+        <div class="layer" id="l-tray"><div class="lname">Tray icon</div><div class="ldesc">รับค่าจาก Meter ผ่าน callback · วาดตัวเลข ลงไอคอน</div></div>
+        <div class="layer" id="l-store"><div class="lname">Store</div><div class="ldesc">รวมยอด รายชั่วโมง ก่อนบันทึก</div></div>
+        <div class="layer" id="l-dash"><div class="lname">Dashboard</div><div class="ldesc">หน้าต่าง Tk · เปิดเฉพาะ ตอนผู้ใช้ดู · สรุปยอด 1, 7, 30, 365 วัน</div></div>
+      </div>
+    </div>
+
+    <!-- ⑤ ไฟล์ข้างตัวโปรแกรม -->
+    <div class="col">
+      <div class="group">
+        <span class="glabel">ไฟล์ข้างตัวโปรแกรม</span>
+        <div class="card" id="d-cfg">
+          <div class="tile t-neutral"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></div>
+          <div><div class="name">config.json</div><div class="desc">ค่าตั้ง poll · skip · process_monitor</div></div>
+        </div>
+        <div class="card" id="d-db">
+          <div class="tile t-data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div>
+          <div><div class="name">usage.db</div><div class="desc">SQLite · ยอดรับ-ส่ง รายชั่วโมง</div></div>
+        </div>
+        <div class="card" id="d-log">
+          <div class="tile t-neutral"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+          <div><div class="name">blip.log</div><div class="desc">เหตุการณ์สำคัญ เท่านั้น</div></div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="legend"><span class="lg-title">คำอธิบาย</span><span class="item"><span class="sw" style="background:#fff;border:2px solid var(--accent);width:28px;border-radius:6px"></span>thread เดียวของระบบ</span><span class="item"><span class="sw" style="background:var(--surface);border-color:var(--line-soft);width:28px"></span>กระบวนการเดียว</span><span class="item"><svg class="ln"><line x1="0" y1="6" x2="28" y2="6" stroke="#A3ABB9" stroke-width="1.6"/><path d="M26 2 L34 6 L26 10z" fill="#A3ABB9"/></svg>ทางเดินของข้อมูล</span><span class="item"><svg class="ln"><line x1="0" y1="6" x2="28" y2="6" stroke="#A3ABB9" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M26 2 L34 6 L26 10z" fill="#A3ABB9"/></svg>การอ่านค่าตั้งค่า / ส่วนที่เปิดเฉพาะเมื่อตั้งค่า</span><span class="item"><span class="sw t-view"></span>หน้าจอ</span><span class="item"><span class="sw t-data"></span>ที่เก็บข้อมูล</span><span class="item"><span class="sw t-warn"></span>ทางเลือกที่ต้องใช้สิทธิ์สูง</span></div>
-  <div class="foot">Tray ไม่มี thread ของตัวเอง รับค่าจาก Meter ผ่าน callback · Dashboard มีชีวิตเฉพาะตอนที่ผู้ใช้เปิดดู · etw.py เปิดเมื่อตั้ง process_monitor เท่านั้น และเพิ่มเธรดหนึ่งเธรด (NFR-13) · หน้าที่ของแต่ละส่วนดูตารางข้อ 2.2<br>ETW — Event Tracing for Windows · Tk — Tkinter — ชุดสร้างหน้าต่างของ Python · NFR — Non-Functional Requirement</div>
+
+  <div class="foot">
+    ① Meter อ่านตัวนับแล้วส่งค่าให้ Tray วาดไอคอน · ② Store รวมยอดรายชั่วโมงลง usage.db · Dashboard อ่านยอดสรุปจาก usage.db<br>
+    พื้นสีอ่อน = thread เดียวของระบบ · ETW ทำงานเมื่อตั้ง process_monitor เท่านั้น (NFR-13) · หน้าที่ของแต่ละส่วนดูตารางข้อ 2.2<br>
+    ETW — Event Tracing for Windows · Tk — Tkinter ชุดสร้างหน้าต่างของ Python · NFR — Non-Functional Requirement
+  </div>
 </div>
-<script type="application/json" id="figkit-edges">[{"i": 0, "from": "win", "to": "m", "segs": [[270, 334.0, 340, 334.0]], "kind": "edge", "skip": []}, {"i": 1, "from": "m", "to": "s", "segs": [[600, 334.0, 710, 334.0]], "kind": "edge", "skip": []}, {"i": 2, "from": "m", "to": "t", "segs": [[470.0, 390, 470.0, 500]], "kind": "edge", "skip": []}, {"i": 3, "from": "s", "to": "d", "segs": [[840.0, 390, 840.0, 500]], "kind": "edge", "skip": []}, {"i": 4, "from": "cfg", "to": "m", "segs": [[470.0, 168, 470.0, 278]], "kind": "edge", "skip": []}, {"i": 5, "from": "cfg", "to": "d", "segs": [[600, 112.0, 994, 112.0], [994, 112.0, 994, 556.0], [994, 556.0, 970, 556.0]], "kind": "edge", "skip": []}, {"i": 6, "from": "etw", "to": "m", "segs": [[140.0, 500, 140.0, 445.0], [140.0, 445.0, 400, 445.0], [400, 445.0, 400, 390]], "kind": "edge", "skip": []}]</script>
 
 <script>
-/* figkit self-check: prints problems to the console (render-figure.py shows them as "console: ...") */
-window.addEventListener("load", function(){
-  const st = document.getElementById("stage"); if(!st) return;
-  const b = st.getBoundingClientRect(), W = st.clientWidth;
-  const R = el => { const r = el.getBoundingClientRect(); return {x:r.left-b.left, y:r.top-b.top, w:r.width, h:r.height}; };
-  const hit = (a,c,m) => a.x < c.x+c.w-m && c.x < a.x+a.w-m && a.y < c.y+c.h-m && c.y < a.y+a.h-m;
-  const segHit = (s,r,m) => { const x1=Math.min(s[0],s[2]),x2=Math.max(s[0],s[2]),y1=Math.min(s[1],s[3]),y2=Math.max(s[1],s[3]);
-      return x2 > r.x+m && x1 < r.x+r.w-m && y2 > r.y+m && y1 < r.y+r.h-m; };
-  const E = JSON.parse(document.getElementById("figkit-edges").textContent);
-  const nodes = [...st.querySelectorAll(".node")].map(e => Object.assign(R(e), {id:e.dataset.id, el:e}));
-  const lbls = [...st.querySelectorAll(".lbl")].map(e => Object.assign(R(e.firstElementChild || e), {edge:+e.dataset.edge, t:e.textContent.trim(), fl:e.classList.contains("flbl")}));
-  let n = 0; const warn = m => { n++; console.warn("CHECK " + m); };
-  for (const nd of nodes){
-    const e = nd.el;
-    if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) warn("text overflows card '" + nd.id + "' (" + e.scrollWidth + "x" + e.scrollHeight + " > " + e.clientWidth + "x" + e.clientHeight + ")");
-    if (nd.x < -1 || nd.x + nd.w > W + 1) warn("card '" + nd.id + "' is outside the stage width");
-  }
-  for (const L of lbls){
-    if (L.x < -1 || L.x + L.w > W + 1) warn("label '" + L.t + "' is outside the stage width");
-    for (const nd of nodes) if (hit(L, nd, 1)) warn("label '" + L.t + "' sits on card '" + nd.id + "'");
-    for (const M of lbls) if (M !== L && hit(L, M, 1) && L.t < M.t) warn("labels overlap: '" + L.t + "' / '" + M.t + "'");
-    if (L.fl) continue;
-    for (const ed of E){ if (ed.i === L.edge) continue;
-      for (const s of ed.segs) if (segHit(s, L, 1)) { warn("label '" + L.t + "' sits on a line (" + (ed.kind||"edge") + " " + ed.i + ")"); break; } }
-  }
-  for (const ed of E){ if (ed.kind === "life") continue;
-    for (const s of ed.segs) for (const nd of nodes){
-      if (nd.id === ed.from || nd.id === ed.to || (ed.skip||[]).includes(nd.id)) continue;
-      if (segHit(s, nd, 2)) warn("line " + ed.i + " (" + ed.from + " -> " + ed.to + ") crosses card '" + nd.id + "'");
-    } }
-  document.body.dataset.issues = n;
-  console.log("figkit check: " + n + " issue(s)");
+/* ข้อความไทยไม่มีช่องว่างระหว่างคำ เบราว์เซอร์จึงตัดกลางคำได้ (แอ|ดมิน): ห่อทุกคำที่คั่นด้วยช่องว่างไว้ใน nowrap
+   ให้ตัดบรรทัดได้เฉพาะที่ช่องว่าง · "·" ที่คั่นวลีเป็น span .sep ของตัวเอง แล้ว hideLineEdgeSeps ซ่อนตัวที่ตกต้นหรือท้ายบรรทัด
+   ให้การขึ้นบรรทัดทำหน้าที่คั่นแทน (เจ้าของ 2026-12-07: บรรทัดที่ขึ้นต้นหรือลงท้ายด้วย "·" อ่านสะดุด) · ข้ามกล่องที่มีแท็กข้างใน */
+document.querySelectorAll(".card .desc, .layer .ldesc").forEach(el => {
+  if (el.children.length) return;
+  const words = el.textContent.trim().split(" ");
+  el.replaceChildren(...words.flatMap((w, i) => {
+    const s = document.createElement("span"); s.className = w === "·" ? "sep" : "nw"; s.textContent = w;
+    return i ? [" ", s] : [s];
+  }));
 });
-</script>
 
+/* ซ่อน "·" ที่ตกต้นหรือท้ายบรรทัด · ใช้กับ markup คำ <span class="sep">·</span> คำ · เรียกหลังจัดหน้า (หลังโหลดฟอนต์)
+   การซ่อนอาจทำให้บรรทัดไหลใหม่ จึงวนจนนิ่ง (มาจากรูป E3 ของ Quanton 2026-12-07) */
+function hideLineEdgeSeps(root){
+  const near = (sep, back) => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    w.currentNode = sep.firstChild;
+    for (let n = back ? w.previousNode() : w.nextNode(); n; n = back ? w.previousNode() : w.nextNode()){
+      if (n.parentElement.closest(".sep-off")) continue;
+      for (let k = 0; k < n.data.length; k++){
+        const i = back ? n.data.length - 1 - k : k;
+        if (/\s/.test(n.data[i])) continue;
+        const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+        const b = r.getBoundingClientRect(); if (b.width) return b;
+      }
+    }
+    return null;
+  };
+  for (let pass = 0; pass < 5; pass++){
+    let changed = false;
+    for (const s of root.querySelectorAll(".sep:not(.sep-off)")){
+      const y = s.getBoundingClientRect().top, a = near(s, true), b = near(s, false);
+      if (!a || !b || Math.abs(a.top - y) > 4 || Math.abs(b.top - y) > 4){ s.classList.add("sep-off"); changed = true; }
+    }
+    if (!changed) break;
+  }
+}
+
+/* ⑥ สายเชื่อม — แก้เฉพาะรายการนี้
+   from/to  = id ต้นทาง/ปลายทาง · fs/ts = ด้านที่ออก-เข้า (l r t b) · fp/tp = ตำแหน่งบนขอบ 0..1
+   step     = เลขลำดับ (วงกลมสีหลักที่ต้นเส้น) · label = อะไรไหลผ่าน
+   lp       = "start" | "end" ป้ายอยู่ช่วงต้นหรือช่วงท้ายเส้น (ไม่ใส่ = "end")
+   mx       = ตำแหน่งช่วงหักขึ้น-ลงระหว่างต้นกับปลาย 0..1 (ไม่ใส่ = 0.5) ใช้แยกเส้นที่วิ่งในช่องเดียวกัน
+   planned:true = เส้นประเทา สำหรับของที่ยังไม่ได้เชื่อมจริง */
+const WIRES = [
+  {from:"s-win",   fs:"r", to:"l-meter", ts:"l", step:1, label:"อ่านค่า", mx:0.5},
+  {from:"s-etw",   fs:"r", to:"l-meter", ts:"l", tp:0.75, mx:0.5},
+  {from:"l-cfg",   fs:"r", to:"d-cfg",   ts:"l", label:"อ่าน", lp:"start", mx:0.5},
+  {from:"l-store", fs:"r", to:"d-db",    ts:"l", tp:0.35, step:2, label:"บันทึก", mx:0.3},
+  {from:"l-dash",  fs:"r", to:"d-db",    ts:"l", tp:0.75, label:"คิวรี", lp:"start", mx:0.7}
+];
+
+/* สีหลักจาก #accent=xxxxxx (ลองธีมโดยไม่แก้ไฟล์) แล้วเลือกสีตัวหนังสือบนพื้น accent ให้อ่านออก */
+(function theme(){
+  const root = document.documentElement, h = location.hash;
+  const bgm = h.match(/bg=([0-9a-fA-F]{6})/);
+  const bg = bgm ? bgm[1] : (/(^|[#&])dark\b/.test(h) ? "09090A" : null);
+  const lum = x => { const [r,g,b] = [0,2,4].map(i => parseInt(x.substr(i,2),16)/255)
+                       .map(c => c <= .03928 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4));
+                     return .2126*r + .7152*g + .0722*b; };
+  if (bg){
+    root.style.setProperty("--bg", "#" + bg);
+    root.classList.add(lum(bg) < .18 ? "dark" : "tinted");
+  }
+  const m = location.hash.match(/accent=([0-9a-fA-F]{6})/);
+  if (m) document.documentElement.style.setProperty("--accent", "#" + m[1]);
+  const hex = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().replace("#","");
+  const [r,g,b] = [0,2,4].map(i => parseInt(hex.substr(i,2),16)/255)
+                         .map(c => c <= .03928 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4));
+  const L = .2126*r + .7152*g + .0722*b;
+  if (L > .45) document.documentElement.style.setProperty("--on-accent", "#1F2430");
+})();
+
+function anchor(el, side, box, p){
+  const r = el.getBoundingClientRect();
+  p = (p === undefined) ? 0.5 : p;
+  const x = {l:r.left, r:r.right, t:r.left+r.width*p, b:r.left+r.width*p}[side] - box.left;
+  const y = {l:r.top+r.height*p, r:r.top+r.height*p, t:r.top, b:r.bottom}[side] - box.top;
+  return [x, y];
+}
+/* เส้นหักมุมฉากมุมมน: นอน → ตั้ง → นอน */
+function elbow(x1,y1,x2,y2,mx){
+  const xm = x1 + (x2-x1)*mx, dy = y2-y1;
+  if (Math.abs(dy) < 1) return {d:`M${x1} ${y1} L${x2} ${y2}`, xm};
+  const r = Math.min(10, Math.abs(dy)/2, Math.abs(xm-x1), Math.abs(x2-xm));
+  const sx = Math.sign(x2-x1) || 1, sy = Math.sign(dy);
+  return {xm, d:`M${x1} ${y1} L${xm-sx*r} ${y1} Q${xm} ${y1} ${xm} ${y1+sy*r}
+                 L${xm} ${y2-sy*r} Q${xm} ${y2} ${xm+sx*r} ${y2} L${x2} ${y2}`};
+}
+function draw(){
+  const stage = document.getElementById("stage"), svg = document.getElementById("wires"),
+        steps = document.getElementById("steps");
+  const box = stage.getBoundingClientRect();
+  stage.querySelectorAll(".wire-label").forEach(n=>n.remove());
+  steps.innerHTML = "";
+  svg.querySelectorAll("path.wire").forEach(n=>n.remove());   /* .wire เท่านั้น ไม่งั้นหัวลูกศรใน defs หาย */
+  for (const w of WIRES){
+    const a = document.getElementById(w.from), b = document.getElementById(w.to);
+    if (!a || !b){ console.warn("wire: ไม่พบ id", w.from, w.to); continue; }
+    const [x1,y1] = anchor(a, w.fs, box, w.fp), [x2,y2] = anchor(b, w.ts, box, w.tp);
+    const e = elbow(x1, y1, x2, y2, w.mx === undefined ? 0.5 : w.mx);
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("class", "wire" + (w.planned ? " planned" : ""));
+    p.setAttribute("d", e.d);
+    p.setAttribute("marker-end", w.planned ? "url(#ah-planned)" : "url(#ah)");
+    svg.appendChild(p);
+    if (w.step){
+      const s = document.createElement("span");
+      s.className = "step"; s.textContent = w.step;
+      s.style.left = (x1 + 2) + "px"; s.style.top = y1 + "px";
+      steps.appendChild(s);
+    }
+    if (w.label){
+      const atStart = w.lp === "start";
+      const xa = atStart ? x1 + (w.step ? 16 : 0) : e.xm, xb = atStart ? e.xm : x2 - 8;
+      const d = document.createElement("div");
+      d.className = "wire-label";
+      d.style.left = ((xa + xb) / 2) + "px";
+      d.style.top  = ((atStart ? y1 : y2) - 4) + "px";
+      d.textContent = w.label;
+      stage.appendChild(d);
+    }
+  }
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { hideLineEdgeSeps(document); draw(); });
+/* a new width moves line breaks: show every separator again, then hide the ones now at a line edge */
+window.addEventListener("resize", () => { document.querySelectorAll(".sep-off").forEach(s => s.classList.remove("sep-off")); hideLineEdgeSeps(document); draw(); });
+</script>
 </body></html>
